@@ -65,3 +65,10 @@ data/*.csv
 # ============================================
 backend/migrate_fresh.ps1
 backend/refresh_db.py
+
+# ============================================
+# Secrets and artifact output (added Day 114)
+# ============================================
+.secrets/
+.cloudflared/
+artifacts/
