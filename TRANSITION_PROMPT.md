@@ -1,6 +1,6 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 113 close (2026-11-26)
+**Last updated:** Day 114 close (2026-12-02)
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
 
@@ -41,7 +41,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
 
 ---
 
-## Current state (Day 113 close)
+## Current state (Day 114 close)
 
 - **Pillar 1 (Auth):** WORKING. Django JWT; Navbar shows actual unlocked tier.
 - **Pillar 2 (AI Feedback):** WORKING. /studio -> Cloud Run -> Claude -> render.
@@ -58,7 +58,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
   111-113 after three independent fixes: Secret Manager key, GitHub Actions
   secret, and prompt rule-3 disambiguation for case `g13`.
 - **GitHub main:** HEAD = Day 110 close commit (run `git log --oneline -1`)
-- **Book chapters:** `book/day_100.md` .. `book/day_113.md` (latest)
+- **Book chapters:** `book/day_100.md` .. `book/day_114.md` (latest)
 
 **Resume gotchas (Days 110-111 findings):**
 
@@ -82,31 +82,38 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 114 opening task (60-90 minutes)
+## Day 115 opening task (60-90 minutes)
 
-**Primary: browser E2E on the promoted revision.** The stable URL is live
-and the gate is green; the last unproven link is the real browser path
-against `api.teachmewrite.com`. See `book/day_113.md` section 5.6.
+**Primary: diagnose and fix the login cross-origin failure, then close
+the browser E2E.** The frontend is now on `app.teachmewrite.com`, the
+API on `api.teachmewrite.com`. The login form renders but the Sign in
+button does nothing visible. See `book/day_114.md` section 4, Entry 4.
 
-1. **Bootstrap.** Cell 0 (Colab Secrets, Git identity, repo at HEAD).
-2. **Origin restart.** Cell 0.6 (`.env` from Drive, pip, migrate,
-   runserver, named tunnel, two 401s at `api.teachmewrite.com`).
-3. **Vite preview + Vite tunnel.** Build the frontend, start preview,
-   open the Vite tunnel, log in as `student_css` / `testpass123`.
-4. **Browser E2E.** Submit an essay at `/studio`, wait for feedback,
-   open `/essays`, confirm the card appears, and in devtools confirm the
-   background callback URL is `api.teachmewrite.com`, not
-   `*.trycloudflare.com`.
-5. **Screenshot to Drive.** Save the `/essays` page to
-   `/content/drive/MyDrive/teachmewrite-ai/artifacts/day_114_e2e.png`.
+1. **Bootstrap.** Cell 0.
+2. **Origin restart.** Cell 0.6 (`.env`, pip, migrate, runserver, named
+   tunnel, two 401s at `api.teachmewrite.com`).
+3. **Frontend up.** `npm run build` then `serve -s dist -l 5173`, named
+   tunnel already routes `app.` -> `:5173`.
+4. **Devtools Network read.** Open
+   `https://app.teachmewrite.com/teach-me-write/login`, submit
+   `student_css` / `testpass123`, note the request URL, status, and any
+   console CORS message. Do not change settings before this read.
+5. **Fix per the read.** If CORS: add `https://app.teachmewrite.com` to
+   `CORS_ALLOWED_ORIGINS` in Django settings. If CSRF 403: add the same
+   origin to `CSRF_TRUSTED_ORIGINS`. One or the other, not both. Restart
+   Django. Retest.
+6. **Complete the E2E.** Submit an essay at `/studio`, confirm the row
+   in `/essays`, confirm the devtools callback URL is
+   `api.teachmewrite.com`, screenshot to
+   `/content/drive/MyDrive/teachmewrite-ai/artifacts/day_115_e2e.png`.
 
 **Then (same day or next):**
 
-1. `TierProgress.update_progress()` auto-unlock on tier completion
-   (Day 106 finding 1; 15 lines + a test).
-2. `fastapi.log` append mode (Day 107 defect; one-line fix).
-3. Add Haiku 5.5 migration as its own commit with its own gate run.
-4. Begin Phase 2 UI polish (Days 114-117 scope).
+1. `fastapi.log` append mode (Day 107 defect; one-line fix).
+2. `TierProgress.update_progress()` auto-unlock (Day 106 finding 1;
+   15 lines plus a test).
+3. Haiku 5.5 migration as its own commit with its own gate run.
+4. Add `serve -s` frontend startup to the resume pattern.
 
 
 ---
