@@ -20,7 +20,7 @@ export default defineConfig({
   preview: {
     host: "0.0.0.0",
     port: 5173,
-    allowedHosts: [".trycloudflare.com"],
+    allowedHosts: [".trycloudflare.com", 'app.teachmewrite.com'],
     proxy: {
       '/teach-me-write/api': {
         target: 'http://127.0.0.1:8000',
