@@ -1,6 +1,6 @@
 # TeachMeWrite -- System Architecture Map
 
-**Last updated:** Day 113 (2026-11-26)
+**Last updated:** Day 114 (2026-12-02)
 **Scope:** Current state of the running system. What exists, how it connects,
 what is wired vs. built-not-wired.
 
@@ -280,6 +280,7 @@ text
 | 5. Claude call | WORKS | Haiku; ~3-8s per request |
 | 9. Render feedback | WORKS | Verified Day 105, Day 106, Day 107 |
 | 10. Background POST to Django | **WORKS (Days 110-113)** | `DJANGO_API_URL` -> `api.teachmewrite.com` (named cloudflared tunnel); live on revision `teachmewrite-ai-00103-ruz` |
+| FE. Browser -> Vite -> API | **WORKS for the SPA; login open (Day 114)** | `app.teachmewrite.com` served by `serve -s dist`; login submit blocked by CORS or CSRF between `app.` and `api.` origins (Day 115 task) |
 | 10a. `X-Internal-Key` header | **WORKS (Day 109)** | `internal-api-key` in Secret Manager; deploy `ad575f3` green |
 | 11-14. Django callback | **WORKS IN PRODUCTION (Day 110)** | 5/5 tests pass locally; reachable via tunnel; row appeared in /essays |
 
