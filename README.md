@@ -11,9 +11,9 @@ journey daily, prepare for an AI Engineering role.
 
 ---
 
-## Status (as of Day 114, 2026-12-02)
+## Status (as of Day 115, 2026-12-05)
 
-**Phase 2 (Frontend & UI) -- Day 10 of 50.**
+**Phase 2 (Frontend & UI) -- Day 11 of 50.**
 
 - Pillar 1 (Auth): Django JWT, working. Navbar shows actual unlocked tier via `/me/`.
 - Pillar 2 (AI Feedback): FastAPI on Cloud Run, working end-to-end via /studio.
@@ -47,7 +47,7 @@ backend/ Django + DRF (auth, curriculum, progress)
 frontend/ React (Vite) + Tailwind CSS
 ai-service/ FastAPI (Cloud Run, calls Claude Haiku)
 .github/workflows/ CI/CD (build, gate, deploy)
-book/ Daily chapters, day_100.md .. day_114.md
+book/ Daily chapters, day_100.md .. day_115.md
 notebooks/ Older Colab notebooks (Days 85-95)
 ARCHITECTURE.md System map (current as of Day 108)
 TRANSITION_PROMPT.md Bootstrap doc for a fresh chat session
@@ -148,13 +148,14 @@ pending, and why.
 
 ## Known issues (open as of Day 110)
 
-- **Login form at `app.teachmewrite.com` does not submit (Day 114 finding, open).**
-  The frontend and API are now on different origins (`app.` and `api.`);
-  `serve -s` does not proxy API calls, so every API request is cross-origin.
-  Almost certainly a `CORS_ALLOWED_ORIGINS` or `CSRF_TRUSTED_ORIGINS`
-  mismatch on the Django side. Diagnosis is the Day 115 opening task; the
-  devtools Network read decides which setting. See `book/day_114.md`
-  section 4, Entry 4.
+- **Login works end-to-end (Day 115).** The six-failure chain that started
+  on Day 114 is fixed: relative axios base URL (now absolute with `/api`),
+  Django CORS (`CORS_ALLOWED_ORIGINS`), CSRF (`CSRF_TRUSTED_ORIGINS`),
+  ai-service CORS in `deploy.yml`, and the empty-runtime-DB seed. The
+  persistence loop is proven on the stable named tunnel: browser submit
+  -> Cloud Run -> Claude -> background callback -> `api.teachmewrite.com`
+  -> `WritingFeedback` row (score 42, tier BASIC) -> `/essays` card.
+  See `book/day_115.md`.
 - **Django tunnel is stable and shipping (Days 111-113).** `api.teachmewrite.com` is a
   named cloudflared tunnel. `deploy.yml` line 59 points at it permanently.
 - **Pre-push probe required.** Any commit that triggers `deploy.yml` must be
