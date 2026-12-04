@@ -1,6 +1,6 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 114 close (2026-12-02)
+**Last updated:** Day 115 close (2026-12-05)
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
 
@@ -41,7 +41,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
 
 ---
 
-## Current state (Day 114 close)
+## Current state (Day 115 close)
 
 - **Pillar 1 (Auth):** WORKING. Django JWT; Navbar shows actual unlocked tier.
 - **Pillar 2 (AI Feedback):** WORKING. /studio -> Cloud Run -> Claude -> render.
@@ -58,7 +58,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
   111-113 after three independent fixes: Secret Manager key, GitHub Actions
   secret, and prompt rule-3 disambiguation for case `g13`.
 - **GitHub main:** HEAD = Day 110 close commit (run `git log --oneline -1`)
-- **Book chapters:** `book/day_100.md` .. `book/day_114.md` (latest)
+- **Book chapters:** `book/day_100.md` .. `book/day_115.md` (latest)
 
 **Resume gotchas (Days 110-111 findings):**
 
@@ -82,38 +82,44 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 115 opening task (60-90 minutes)
+## Day 116 opening task (60-90 minutes)
 
-**Primary: diagnose and fix the login cross-origin failure, then close
-the browser E2E.** The frontend is now on `app.teachmewrite.com`, the
-API on `api.teachmewrite.com`. The login form renders but the Sign in
-button does nothing visible. See `book/day_114.md` section 4, Entry 4.
+**Primary: Phase 2 UI polish.** The E2E closed on Day 115: the loop runs
+end-to-end on the stable named tunnel, but the UI is functional and
+unpolished. See `book/day_115.md` section 5.6.
 
-1. **Bootstrap.** Cell 0.
-2. **Origin restart.** Cell 0.6 (`.env`, pip, migrate, runserver, named
-   tunnel, two 401s at `api.teachmewrite.com`).
-3. **Frontend up.** `npm run build` then `serve -s dist -l 5173`, named
-   tunnel already routes `app.` -> `:5173`.
-4. **Devtools Network read.** Open
-   `https://app.teachmewrite.com/teach-me-write/login`, submit
-   `student_css` / `testpass123`, note the request URL, status, and any
-   console CORS message. Do not change settings before this read.
-5. **Fix per the read.** If CORS: add `https://app.teachmewrite.com` to
-   `CORS_ALLOWED_ORIGINS` in Django settings. If CSRF 403: add the same
-   origin to `CSRF_TRUSTED_ORIGINS`. One or the other, not both. Restart
-   Django. Retest.
-6. **Complete the E2E.** Submit an essay at `/studio`, confirm the row
-   in `/essays`, confirm the devtools callback URL is
-   `api.teachmewrite.com`, screenshot to
-   `/content/drive/MyDrive/teachmewrite-ai/artifacts/day_115_e2e.png`.
+**Critical:** start with Cell 0, then the seed-users cell from Day 115
+(the fresh runtime DB has no users; login 401s are correct). Both are
+first-class resume steps now, not afterthoughts.
+
+1. **Bootstrap.** Cell 0 (Colab Secrets, Git identity, repo at HEAD).
+2. **Seed demo users.** Four users: student_basic, student_intermediate,
+   student_advanced, student_css, all with testpass123. Idempotent
+   `get_or_create` + `set_password`. Without this, every login is 401.
+3. **Origin restart.** Cell 0.6 (`.env`, pip, migrate, runserver, named
+   tunnel with both `api.` and `app.` ingress rules, two 401s).
+4. **Frontend up.** `npm run build`, then `serve -s` rooted at
+   `/content/serve-root` with `dist/` copied to `serve-root/teach-me-write/`
+   AND `index.html` copied to `serve-root/index.html`. Vite's `base` is
+   `/teach-me-write/`; see `book/day_115.md` section 4, Entry 3.
+
+**Then the UI polish (the primary work):**
+
+1. **Login errors visible.** The Day 115 debugging chain was slow because
+   login failed silently. Add an error toast for CORS/network/HTTP errors
+   so the next cross-origin failure names itself on screen.
+2. **Loading states** on login submit and on `/studio` feedback wait.
+3. **Empty states** on `/essays` when no essays exist.
+4. **Visual pass** on dashboard and `/studio`: spacing, typography, the
+   score/tier chip reading cleanly at 42/100 BASIC.
 
 **Then (same day or next):**
 
-1. `fastapi.log` append mode (Day 107 defect; one-line fix).
-2. `TierProgress.update_progress()` auto-unlock (Day 106 finding 1;
+1. `TierProgress.update_progress()` auto-unlock (Day 106 finding 1;
    15 lines plus a test).
-3. Haiku 5.5 migration as its own commit with its own gate run.
-4. Add `serve -s` frontend startup to the resume pattern.
+2. `fastapi.log` append mode (Day 107 defect; one-line fix).
+3. Screenshot the `/essays` page to
+   `/content/drive/MyDrive/teachmewrite-ai/artifacts/`.
 
 
 ---
