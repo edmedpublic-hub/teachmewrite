@@ -1,7 +1,7 @@
 // src/services/api.js
 import axios from 'axios';
 
-const API_BASE_URL = '/teach-me-write/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.teachmewrite.com';
 
 // Create axios instance
 const api = axios.create({
@@ -34,7 +34,7 @@ api.interceptors.response.use(
       
       try {
         const refreshToken = localStorage.getItem('refresh_token');
-        const response = await axios.post(`/teach-me-write/api/auth/token/refresh/`, {
+        const response = await axios.post(`${API_BASE_URL}/auth/token/refresh/`, {
           refresh: refreshToken,
         });
         
@@ -44,7 +44,7 @@ api.interceptors.response.use(
       } catch (refreshError) {
         localStorage.removeItem('access_token');
         localStorage.removeItem('refresh_token');
-        window.location.href = '/login';
+        window.location.href = '/teach-me-write/login';
         return Promise.reject(refreshError);
       }
     }
