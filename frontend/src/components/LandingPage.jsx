@@ -1,14 +1,15 @@
 // src/components/LandingPage.jsx
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 const LandingPage = () => {
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   // If already logged in, redirect to dashboard
   if (isAuthenticated) {
-    window.location.href = '/dashboard';
+    navigate('/dashboard', { replace: true });
     return null;
   }
 
