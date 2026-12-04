@@ -57,6 +57,14 @@ Read this file before the first cell of any session.
     failure class seen on Day 111, where a write cell ran against a
     directory that was not a git checkout because a prior cell did not
     probe.
+16. **Per-file commits on close-of-day.** A close that writes several
+    files (book chapter, README, TRANSITION_PROMPT, ARCHITECTURE, RULES)
+    commits each file as its own commit, immediately after its write,
+    before the next file is written. The Day 113 close lost a four-file
+    single commit to a runtime recycle; the recovery was four per-file
+    commits, each durable. Days 114 and 115 used the per-file shape with
+    no loss. The trade is more commits for durability, and durability
+    wins when the runtime can vanish between cells.
 
 ## Part 2 -- What not to do
 
@@ -86,6 +94,15 @@ DONE only after all pass.
 3. **Repo is a git checkout at a known HEAD.** If `/content/teachmewrite`
    exists but is not a git repo (e.g. an empty directory created by a
    prior write cell), remove it and clone fresh. Report HEAD and status.
+4. **Authenticated remote for push.** After clone, set the remote URL to
+   embed the token: `git remote set-url origin
+   https://<user>:<token>@github.com/<org>/<repo>.git`, then push, then
+   reset the remote to the token-free URL. A fresh runtime with
+   `GITHUB_TOKEN` exported still fails `git push` if the remote URL has no
+   token: the token in `os.environ` is not used by git's credential path.
+   The Day 115 session spent four cells chasing an expired token and the
+   missing embedded remote; a bootstrap that sets the remote would have
+   caught it in one.
 
 ## Part 4 -- Pre-push probe
 
