@@ -49,46 +49,50 @@ ai-service/ FastAPI (Cloud Run, calls Claude Haiku)
 .github/workflows/ CI/CD (build, gate, deploy)
 book/ Daily chapters, day_100.md .. day_117.md
 notebooks/ Older Colab notebooks (Days 85-95)
-ARCHITECTURE.md System map (current as of Day 108)
+ARCHITECTURE.md System map (current as of Day 117)
 TRANSITION_PROMPT.md Bootstrap doc for a fresh chat session
 README.md This file
 
-text
+Deployment targets:
 
-Three deployment targets:
+- **Django backend**: runs on Colab :8000 during development, reached at
+  `api.teachmewrite.com` through a named cloudflared tunnel. Not yet on
+  Cloud Run (Phase 3).
+- **React frontend**: built with Vite, served by `serve -s` from a
+  serve-root matching the Vite `base`, reached at `app.teachmewrite.com`
+  through the same named tunnel.
+- **FastAPI ai-service**: deployed to Cloud Run `teachmewrite-ai` in
+  `asia-south1`.
 
-- **Django backend**: runs on Colab :8000 during development. Not yet on Cloud Run.
-- **React frontend**: built with Vite, served via `vite preview` + cloudflared tunnel during dev.
-- **FastAPI ai-service**: deployed to Cloud Run `teachmewrite-ai` in `asia-south1`.
-
-At runtime, **two** cloudflared tunnels are active per session:
-
-- **Vite tunnel** (:5173) -- browser-facing app entry point.
-- **Django tunnel** (:8000) -- FastAPI's background-task POST target
-  (DJANGO_API_URL). URL rotates each session; deploy.yml must be edited
-  until the sustainable fix lands.
+The tunnel is a named cloudflared tunnel (UUID `4cdfe145-...`), not a
+per-session quick tunnel. Its hostnames do not rotate, and `deploy.yml`
+points at `api.teachmewrite.com` permanently. See `RULES.md` Part 4 for
+the pre-push probe and `book/day_111.md` for the setup.
 
 
 ---
 
 ## Quick start (fresh Colab session)
 
-The 11-cell resume pattern. Each cell is one concern.
+The resume pattern, one concern per cell. The authoritative version lives in
+`TRANSITION_PROMPT.md`; this is the summary.
 
-1. **Cell 1**: env sanity (Python 3.13, Node 22, GITHUB_TOKEN, ANTHROPIC_API_KEY)
-2. **Cell 2**: Drive mount with stale-state cleanup
-3. **Cell 3**: clone repo, verify Day 107 commits in ancestry
-4. **Cell 4**: pip install backend + ai-service
-5. **Cell 5**: Django up on :8000 (`--noreload`)
-6. **Cell 6**: migrate
-7. **Cell 7a**: seed learning data
-8. **Cell 7b**: create 4 demo users
-9. **Cell 7c**: apply tier policy
-10. **Cell 8**: npm install frontend
-11. **Cell 9**: npm build
-12. **Cell 10**: vite preview :5173
-13. **Cell 11**: cloudflared tunnel (DNS backoff up to 53s -- Day 107 lesson)
-14. **Cell 12**: verify live Cloud Run allows this trycloudflare host
+1. **Cell 0**: bootstrap -- mount Drive, read Colab Secrets into `os.environ`,
+   set git identity, clone repo at `main`.
+2. **Cell 0.6**: origin restart -- write `backend/.env` from the Drive key,
+   pip install, migrate, runserver on `:8000`, load named-tunnel credentials
+   from Drive, start `cloudflared` with both `api.` and `app.` ingress rules,
+   verify two specific 401s at `api.teachmewrite.com`.
+3. **Cell 0.6b**: seed the four demo users (`student_basic`,
+   `student_intermediate`, `student_advanced`, `student_css`, all
+   `testpass123`). Idempotent. Without it every login is a correct 401.
+4. **Seed curriculum**: run `backend/seed_learning_data.py`. Required before
+   any test run -- the Day 117 regression test skipped without it.
+5. **Cell 0.7**: frontend up -- `npm install`, `npm run build`, then
+   `serve -s` rooted at `/content/serve-root` with `dist/` copied to
+   `serve-root/teach-me-write/` and `index.html` also copied to
+   `serve-root/index.html`.
+6. **Tests**: `python manage.py test lessons` from `backend/`.
 
 All cells are idempotent. Re-running a cell is safe. A failed cell names the
 specific step that broke.
@@ -115,7 +119,7 @@ new binding. This is not automatic (Day 108 finding).
 Env vars: `deploy.yml` line 59 holds non-secret configuration.
 Notable values today:
   - `JWT_SECRET_KEY=django-insecure-dev-only-change-in-production` -- MUST match Django's SECRET_KEY for JWT decode to work. Rotates to Secret Manager when Django deploys to Cloud Run (Phase 3).
-  - `DJANGO_API_URL=http://127.0.0.1:1/disabled` -- background task fail-closed. Points to Django tunnel URL once stable (Day 109+).
+  - `DJANGO_API_URL=https://api.teachmewrite.com/api/v1/writing/feedback-callback/` -- the named-tunnel callback target, set since Day 111.
 
 ---
 
@@ -124,7 +128,7 @@ Notable values today:
 Neither is deployed yet. Both run locally via Colab. The pipeline paths
 filter is `['ai-service/**', '.github/workflows/**']` -- backend and frontend
 changes go to GitHub but do not deploy. Migrating Django to Cloud Run is
-Phase 3 work (Days 108-110 in the roadmap).
+Phase 3 work (Days 125-138 in the current roadmap).
 
 ---
 
@@ -146,7 +150,7 @@ pending, and why.
 
 ---
 
-## Known issues (open as of Day 110)
+## Known issues (open as of Day 117)
 
 - **Login works end-to-end (Day 115).** The six-failure chain that started
   on Day 114 is fixed: relative axios base URL (now absolute with `/api`),
@@ -188,11 +192,8 @@ pending, and why.
 - **Colab Secrets are not `os.environ`.** Use `google.colab.userdata.get()`,
   then export to `os.environ` in a shim cell. See `book/day_111.md` section
   4, Entry 1.
-- **`TierProgress.update_progress()` does not auto-unlock next tier** when a tier is completed. Day 106 finding. 15 lines + a test.
-- **`fastapi.log` uses write mode `"w"`** in Cell 7, losing prior session's log. One-line fix (append mode).
-- **Resume pattern does not write `.env` before starting Django.** New Day 110 finding: gitignored `.env` means fresh clones have no `INTERNAL_API_KEY` or `ALLOWED_HOSTS` for `*.trycloudflare.com`. Cell 5 must be preceded by a cell that writes `.env` from the Drive backup (`/content/drive/MyDrive/teachmewrite-ai/.secrets/internal_api_key`).
 - **`essaysAPI` in api.js is appended after `export default api;`** -- ES module valid, stylistically unconventional. Refactor when api.js next changes.
-- **No browser E2E screenshots saved to Drive.** Day 109 and Day 110 both have browser evidence only in chat transcript. Screenshot to Drive would survive runtime recycle.
+- **Browser E2E screenshots not yet saved to Drive.** The Day 115 E2E proved the loop (callback 201, WritingFeedback row, `/essays` card) in the transcript. Saving a screenshot to `/content/drive/MyDrive/teachmewrite-ai/artifacts/` is a Day 118 task.
 - **Test-harness discipline:** see Day 107 entries 1-5, Day 108 entries 5-6, Day 109 entries 1-5, Day 110 entries 1-3. Rules captured in Day 107 section 5.2, Day 109 section 5.6, Day 110 section 5.2.
 
 ---
