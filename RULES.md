@@ -75,6 +75,14 @@ Read this file before the first cell of any session.
     `python -W error::SyntaxWarning -c "import ast; ast.parse(open(p).read())"`
     and any string that can contain a backslash should be built from a
     `textwrap.dedent` literal rather than from hand-escaped sequences.
+18. **A test with a skip path is a test that can lie.** The Day 117 first
+    version of the `update_progress` regression test ran on a fresh DB with no
+    lessons, hit a SKIP branch, and printed PASS -- because its asserts were
+    guarded by `if result is not None:`. A test that can skip and still pass
+    is not testing anything. Assert the data precondition unconditionally, so
+    a skip fails rather than passes. Same class as Day 110's permissive
+    status-code assert: an assertion that accepts a non-result is not an
+    assertion.
 
 ## Part 2 -- What not to do
 
