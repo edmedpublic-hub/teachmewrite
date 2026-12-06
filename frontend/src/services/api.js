@@ -286,11 +286,39 @@ export const adaptiveAPI = {
 // ============================================
 
 export const handleApiError = (error) => {
-  if (error.response) {
-    const message = error.response.data?.detail || error.response.data?.message || 'An error occurred';
-    return { error: true, message, status: error.response.status };
+  // Axios exception with no response: the request never reached the server.
+  // In a cross-origin setup this is almost always a CORS preflight failure.
+  if (error.code === 'ERR_NETWORK' || (!error.response && error.request)) {
+    return {
+      error: true,
+      message:
+        'Cannot reach the API at api.teachmewrite.com. The browser blocked '
+        + 'the request — check the devtools console for a CORS error.',
+      status: 0,
+    };
   }
-  return { error: true, message: error.message || 'Network error', status: error.request ? 0 : null };
+  if (error.code === 'ECONNABORTED') {
+    return { error: true, message: 'The server took too long to respond. Try again.', status: 0 };
+  }
+  if (error.response) {
+    const status = error.response.status;
+    const detail =
+      error.response.data?.detail ||
+      error.response.data?.message ||
+      (typeof error.response.data === 'string' ? error.response.data : null);
+    let message;
+    if (status === 401) {
+      message = 'Wrong username or password.';
+    } else if (status === 403) {
+      message = 'The server rejected this action (403). Your session may have expired.';
+    } else if (status >= 500) {
+      message = `Server error (${status}). Try again shortly.`;
+    } else {
+      message = detail || `Request failed (${status}).`;
+    }
+    return { error: true, message, status, detail };
+  }
+  return { error: true, message: error.message || 'Unknown error.', status: null };
 };
 
 export default api;
