@@ -502,6 +502,19 @@ class TierProgress(models.Model):
                 self.completed_at = timezone.now()
         
         self.save()
+
+        # Unlock the next tier when this one is completed (Day 106 finding 1).
+        if self.is_completed:
+            next_tier = Tier.get_next_tier(self.tier)
+            if next_tier is not None:
+                next_progress, _ = TierProgress.objects.get_or_create(
+                    user=self.user,
+                    tier=next_tier.value,
+                )
+                if not next_progress.is_unlocked:
+                    next_progress.is_unlocked = True
+                    next_progress.save(update_fields=["is_unlocked", "last_updated"])
+
         return self
     
     @classmethod
