@@ -191,7 +191,15 @@ const Dashboard = () => {
               </Link>
             </div>
           ) : (
-            <p className="text-gray-500">🎉 Congratulations! You've completed all lessons!</p>
+            <div>
+              <p className="text-gray-500">You're all caught up. Browse the curriculum to start a new lesson.</p>
+              <Link
+                to="/learn"
+                className="mt-3 inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                Browse lessons →
+              </Link>
+            </div>
           )}
         </div>
 
