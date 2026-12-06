@@ -157,7 +157,7 @@ pending, and why.
   -> `WritingFeedback` row (score 42, tier BASIC) -> `/essays` card.
   See `book/day_115.md`.
 - **Login errors are visible and persist (Day 116).** `handleApiError` names
-  the failure instead of "Network Error\`; the display reads from
+  the failure instead of "Network Error`; the display reads from
   `AuthContext` so it survives the `PublicRoute` re-mount; the axios
   interceptor computes `isLoginRequest` and skips the refresh-and-redirect
   branch for `/auth/token/` so a wrong password does not navigate away.
