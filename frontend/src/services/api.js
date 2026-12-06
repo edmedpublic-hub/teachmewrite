@@ -29,7 +29,12 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const url = originalRequest?.url || '';
+    // Do not treat a 401 from the login endpoint as session expiry.
+    // A wrong password returns 401 here and must surface to the caller as
+    // "Wrong username or password.", not trigger a refresh or redirect.
+    const isLoginRequest = url.includes('/auth/token/') && !url.includes('/auth/token/refresh/');
+    if (error.response?.status === 401 && !originalRequest._retry && !isLoginRequest) {
       originalRequest._retry = true;
       
       try {
