@@ -1,6 +1,6 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 116 close (2026-12-06)
+**Last updated:** Day 117 close (2026-12-06)
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
 
@@ -41,7 +41,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
 
 ---
 
-## Current state (Day 116 close)
+## Current state (Day 117 close)
 
 - **Pillar 1 (Auth):** WORKING. Django JWT; Navbar shows actual unlocked tier.
 - **Pillar 2 (AI Feedback):** WORKING. /studio -> Cloud Run -> Claude -> render.
@@ -58,7 +58,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
   111-113 after three independent fixes: Secret Manager key, GitHub Actions
   secret, and prompt rule-3 disambiguation for case `g13`.
 - **GitHub main:** HEAD = Day 110 close commit (run `git log --oneline -1`)
-- **Book chapters:** `book/day_100.md` .. `book/day_116.md` (latest)
+- **Book chapters:** `book/day_100.md` .. `book/day_117.md` (latest)
 
 **Resume gotchas (Days 110-111 findings):**
 
@@ -82,38 +82,49 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 117 opening task (60-90 minutes)
+## Day 118 opening task (60-90 minutes)
 
-**Primary: TierProgress.update_progress() auto-unlock (Day 106 finding 1).**
-A student who masters every BASIC lesson should graduate to INTERMEDIATE.
-The method currently sets `is_completed` on the tier but never flips
-`is_unlocked` on the next tier, so the ladder stops at the first rung.
-~15 lines in `backend/lessons/models.py` plus a test. This is the one real
-functional gap in the tier model that Day 116 left open.
+**Primary: fix the two pre-existing test failures surfaced on Day 117.**
+Running `manage.py test lessons` showed 16 tests: 14 pass, 2 error on
+`IntegrityError: UNIQUE constraint failed`. Both are test-setup collisions
+with existing product behavior, unrelated to `update_progress`. See
+`book/day_117.md` section 4, Entry 2.
 
 1. **Bootstrap.** Cell 0.
-2. **Origin restart.** Cell 0.6 (`ALLOWED_HOSTS` includes `app.teachmewrite.com`;
-   `config.yml` has both `api.` and `app.` ingress rules).
-3. **Seed demo users.** Cell 0.6b. Idempotent; login 401s without it.
-4. **Frontend up.** `npm run build`, then `serve -s` rooted at
+2. **Origin restart.** Cell 0.6 (`ALLOWED_HOSTS` includes both hostnames;
+   `config.yml` has both ingress rules).
+3. **Seed demo users.** Cell 0.6b.
+4. **Seed curriculum.** Run `backend/seed_learning_data.py`. The Day 117
+   test skipped without it; the skip printed PASS. This is now a required
+   step for any test run.
+5. **Frontend up.** `npm run build`, then `serve -s` rooted at
    `/content/serve-root` with `dist/` copied to `serve-root/teach-me-write/`
    AND `index.html` copied to `serve-root/index.html`.
-5. **Read `TierProgress` before writing.** Probe `backend/lessons/models.py`
-   to see `update_progress`, `is_unlocked`, `is_completed`, and
-   `current_tier_for`. Write the unlock flip after the probe, with a test.
-6. **Commit `update_progress` as its own fix.** Backend change, no deploy
-   (`backend/**` is not in the paths filter).
+
+**The two failing tests:**
+
+- `APITestCase.test_user_registration` -- `UserProfile.objects.create(user=user)`
+  in `api/serializers.py:410` collides with a `UserProfile` that something
+  else (likely a `post_save` signal on `User`) already created. Diagnose
+  from the signal definition first, then choose: serializer uses
+  `get_or_create`, or the test asserts the existing behavior.
+- `TierProgressTest.test_mastery_percentage` -- the test calls
+  `TierProgress.objects.create(user=..., tier=...)` on a user that
+  `setUp` already passed through `initialize_user_tiers`. Use
+  `get_or_create`, or drop the init call when the test creates its own row.
+
+Each fix is one commit. Both are test-setup fixes, not product changes.
+Run `manage.py test lessons` at the end and expect 16/16.
 
 **Then (same day or next):**
 
 1. **Visual pass on `/learn` and `/practice`.** Neither was exercised on
-   Day 115 or 116. Read the practice flow (correct/incorrect feedback,
-   next-question button) the way `/essays` and `/studio` were read, and
-   fix what the read finds.
-2. **Onboarding prompt on the empty dashboard.** The "0/0 lessons, 0%
-   score" block is honest data but reads as failure to a fresh user.
-   A "Start a lesson" call to action is the likely one-line fix.
-3. **Screenshot the dashboard and `/essays` to Drive** at
+   Days 115-117. Read the practice flow the way `/essays` and `/studio`
+   were read.
+2. **Onboarding prompt on the empty dashboard.** The "0/0 lessons, 0%"
+   block is honest data but reads as failure to a fresh user. A "Start a
+   lesson" call to action is the likely one-line fix.
+3. Screenshot the dashboard and `/essays` to Drive at
    `/content/drive/MyDrive/teachmewrite-ai/artifacts/`.
 
 
