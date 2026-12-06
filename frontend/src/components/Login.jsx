@@ -9,12 +9,11 @@ const Login = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  // error display comes from AuthContext so it survives re-mounts
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError('');
     
     console.log('Attempting login with:', username);
     const result = await login(username, password);
@@ -23,17 +22,14 @@ const Login = () => {
     if (result.success) {
       console.log('Login successful, navigating to dashboard');
       navigate('/dashboard');
-    } else {
-      console.log('Login failed:', result.error);
-      setError(result.error || 'Login failed. Please check your credentials.');
     }
+    // Error display comes from AuthContext so it survives re-mounts.
     
     setLoading(false);
   };
 
   const handleDemoLogin = async (demoUsername, demoPassword) => {
     setLoading(true);
-    setError('');
     
     console.log('Demo login with:', demoUsername);
     const result = await login(demoUsername, demoPassword);
@@ -41,10 +37,8 @@ const Login = () => {
     if (result.success) {
       console.log('Demo login successful, navigating to dashboard');
       navigate('/dashboard');
-    } else {
-      console.log('Demo login failed:', result.error);
-      setError(result.error || 'Demo login failed');
     }
+    // Error display comes from AuthContext so it survives re-mounts.
     
     setLoading(false);
   };
@@ -62,9 +56,9 @@ const Login = () => {
         </div>
         
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          {(error || authError) && (
+          {authError && (
             <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative">
-              <span className="block sm:inline">{error || authError}</span>
+              <span className="block sm:inline">{authError}</span>
             </div>
           )}
           
