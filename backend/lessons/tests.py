@@ -253,3 +253,59 @@ class APITestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('access', response.json())
         self.assertIn('refresh', response.json())
+
+
+class TierProgressUnlockTests(TestCase):
+    """Regression tests for TierProgress.update_progress tier unlock (Day 106)."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="unlocktest",
+            password="testpass123",
+        )
+        # Two published BASIC lessons, enough to exercise partial vs full.
+        self.lesson_a = Lesson.objects.create(
+            title="BASIC A",
+            tier=Tier.BASIC.value,
+            order=1,
+            is_published=True,
+            required_mastery_score=80,
+        )
+        self.lesson_b = Lesson.objects.create(
+            title="BASIC B",
+            tier=Tier.BASIC.value,
+            order=2,
+            is_published=True,
+            required_mastery_score=80,
+        )
+        TierProgress.initialize_user_tiers(self.user)
+
+    def _master(self, lesson):
+        StudentProgress.objects.update_or_create(
+            user=self.user,
+            lesson=lesson,
+            defaults={
+                "mastery_score": lesson.required_mastery_score,
+                "is_completed": True,
+            },
+        )
+
+    def test_all_mastered_unlocks_next_tier(self):
+        self._master(self.lesson_a)
+        self._master(self.lesson_b)
+        basic = TierProgress.objects.get(user=self.user, tier=Tier.BASIC.value)
+        basic.update_progress()
+        basic.refresh_from_db()
+        inter = TierProgress.objects.get(user=self.user, tier=Tier.INTERMEDIATE.value)
+        self.assertTrue(basic.is_completed)
+        self.assertTrue(inter.is_unlocked)
+
+    def test_partial_mastery_does_not_unlock(self):
+        self._master(self.lesson_a)
+        basic = TierProgress.objects.get(user=self.user, tier=Tier.BASIC.value)
+        basic.update_progress()
+        basic.refresh_from_db()
+        inter = TierProgress.objects.get(user=self.user, tier=Tier.INTERMEDIATE.value)
+        self.assertFalse(basic.is_completed)
+        self.assertFalse(inter.is_unlocked)
+
