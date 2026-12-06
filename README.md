@@ -11,9 +11,9 @@ journey daily, prepare for an AI Engineering role.
 
 ---
 
-## Status (as of Day 116, 2026-12-06)
+## Status (as of Day 117, 2026-12-06)
 
-**Phase 2 (Frontend & UI) -- Day 12 of 50.**
+**Phase 2 (Frontend & UI) -- Day 13 of 50.**
 
 - Pillar 1 (Auth): Django JWT, working. Navbar shows actual unlocked tier via `/me/`.
 - Pillar 2 (AI Feedback): FastAPI on Cloud Run, working end-to-end via /studio.
@@ -47,7 +47,7 @@ backend/ Django + DRF (auth, curriculum, progress)
 frontend/ React (Vite) + Tailwind CSS
 ai-service/ FastAPI (Cloud Run, calls Claude Haiku)
 .github/workflows/ CI/CD (build, gate, deploy)
-book/ Daily chapters, day_100.md .. day_116.md
+book/ Daily chapters, day_100.md .. day_117.md
 notebooks/ Older Colab notebooks (Days 85-95)
 ARCHITECTURE.md System map (current as of Day 108)
 TRANSITION_PROMPT.md Bootstrap doc for a fresh chat session
@@ -163,6 +163,16 @@ pending, and why.
   branch for `/auth/token/` so a wrong password does not navigate away.
   The dashboard fallback no longer claims "completed all lessons" on a
   fresh account. See `book/day_116.md`.
+
+- **Tier ladder works end-to-end (Day 117).** `TierProgress.update_progress`
+  flips `is_unlocked` on the next tier when the current tier is completed,
+  using `Tier.get_next_tier` (a helper defined and never called before).
+  Closes Day 106 finding 1: a student who masters every BASIC lesson now
+  graduates to INTERMEDIATE automatically. Regression test in
+  `backend/lessons/tests.py` covers the all-mastered positive and the
+  partial negative, both passing. Two pre-existing tests in the same
+  module fail on `IntegrityError` in setUp and are Day 118 work.
+  See `book/day_117.md`.
 
 - **Django tunnel is stable and shipping (Days 111-113).** `api.teachmewrite.com` is a
   named cloudflared tunnel. `deploy.yml` line 59 points at it permanently.
