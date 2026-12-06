@@ -146,6 +146,8 @@ of Day 108's plan. Each cell is one concern.
 | 11 | cloudflared tunnel + DNS backoff |
 | 12 | verify live Cloud Run allows this trycloudflare host |
 
+**Note on the ai-service log (Day 107 defect, Day 116 closure):** when\nstarting uvicorn locally, open the log with `>>` (append), not `>`\n(truncate). The Day 107 defect was a `>` redirect in the startup cell, not\na `open(..., "w")` in `main.py` -- the repo has no such line, confirmed\nby grep on Day 116. If a future session writes a startup cell, use:\n`nohup uvicorn main:app --host 0.0.0.0 --port 8080 >> /tmp/fastapi.log 2>&1 &`\n
+
 Credentials: `student_basic/intermediate/advanced/css`, password
 `testpass123` for all four.
 
