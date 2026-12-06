@@ -1,6 +1,6 @@
 # TeachMeWrite -- System Architecture Map
 
-**Last updated:** Day 115 (2026-12-05)
+**Last updated:** Day 116 (2026-12-06)
 **Scope:** Current state of the running system. What exists, how it connects,
 what is wired vs. built-not-wired.
 
@@ -440,6 +440,7 @@ connected, not "mostly done."
 | 111 | Stable URL: named tunnel `api.teachmewrite.com`, two 401s at the public host | `book/day_111.md` section 1 |
 | 113 | Deploy `83e25e0` shipped green (gate 20/20, revision `00103-ruz`, run `45877905216`) after three independent fixes: Secret Manager key, GitHub Actions secret, prompt rule-3 disambiguation | `book/day_113.md` section 1 |
 | 115 | Frontend on the named tunnel at `app.teachmewrite.com`; login fixed end-to-end (axios base, /api prefix, CORS, CSRF, seed users); persistence loop proven on the stable tunnel (callback 201, `WritingFeedback` row score 42 BASIC) | `book/day_115.md` section 1 |
+| 116 | Login errors visible and persistent; axios interceptor skips refresh-and-redirect for /auth/token/; dashboard fallback copy no longer claims completion on a fresh account; append-mode rule recorded in resume pattern (was a Colab cell, not repo code) | `book/day_116.md` section 1 |
 
 **The pattern:** each day proves one layer more than the last. Day 105's
 "E2E" was Pillars 1+2. Day 107's "E2E" was Pillars 1+2+3, locally. Day
