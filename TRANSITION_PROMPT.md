@@ -1,6 +1,6 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 115 close (2026-12-05)
+**Last updated:** Day 116 close (2026-12-06)
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
 
@@ -41,7 +41,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
 
 ---
 
-## Current state (Day 115 close)
+## Current state (Day 116 close)
 
 - **Pillar 1 (Auth):** WORKING. Django JWT; Navbar shows actual unlocked tier.
 - **Pillar 2 (AI Feedback):** WORKING. /studio -> Cloud Run -> Claude -> render.
@@ -58,7 +58,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
   111-113 after three independent fixes: Secret Manager key, GitHub Actions
   secret, and prompt rule-3 disambiguation for case `g13`.
 - **GitHub main:** HEAD = Day 110 close commit (run `git log --oneline -1`)
-- **Book chapters:** `book/day_100.md` .. `book/day_115.md` (latest)
+- **Book chapters:** `book/day_100.md` .. `book/day_116.md` (latest)
 
 **Resume gotchas (Days 110-111 findings):**
 
@@ -82,43 +82,38 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 116 opening task (60-90 minutes)
+## Day 117 opening task (60-90 minutes)
 
-**Primary: Phase 2 UI polish.** The E2E closed on Day 115: the loop runs
-end-to-end on the stable named tunnel, but the UI is functional and
-unpolished. See `book/day_115.md` section 5.6.
+**Primary: TierProgress.update_progress() auto-unlock (Day 106 finding 1).**
+A student who masters every BASIC lesson should graduate to INTERMEDIATE.
+The method currently sets `is_completed` on the tier but never flips
+`is_unlocked` on the next tier, so the ladder stops at the first rung.
+~15 lines in `backend/lessons/models.py` plus a test. This is the one real
+functional gap in the tier model that Day 116 left open.
 
-**Critical:** start with Cell 0, then the seed-users cell from Day 115
-(the fresh runtime DB has no users; login 401s are correct). Both are
-first-class resume steps now, not afterthoughts.
-
-1. **Bootstrap.** Cell 0 (Colab Secrets, Git identity, repo at HEAD).
-2. **Seed demo users.** Four users: student_basic, student_intermediate,
-   student_advanced, student_css, all with testpass123. Idempotent
-   `get_or_create` + `set_password`. Without this, every login is 401.
-3. **Origin restart.** Cell 0.6 (`.env`, pip, migrate, runserver, named
-   tunnel with both `api.` and `app.` ingress rules, two 401s).
+1. **Bootstrap.** Cell 0.
+2. **Origin restart.** Cell 0.6 (`ALLOWED_HOSTS` includes `app.teachmewrite.com`;
+   `config.yml` has both `api.` and `app.` ingress rules).
+3. **Seed demo users.** Cell 0.6b. Idempotent; login 401s without it.
 4. **Frontend up.** `npm run build`, then `serve -s` rooted at
    `/content/serve-root` with `dist/` copied to `serve-root/teach-me-write/`
-   AND `index.html` copied to `serve-root/index.html`. Vite's `base` is
-   `/teach-me-write/`; see `book/day_115.md` section 4, Entry 3.
-
-**Then the UI polish (the primary work):**
-
-1. **Login errors visible.** The Day 115 debugging chain was slow because
-   login failed silently. Add an error toast for CORS/network/HTTP errors
-   so the next cross-origin failure names itself on screen.
-2. **Loading states** on login submit and on `/studio` feedback wait.
-3. **Empty states** on `/essays` when no essays exist.
-4. **Visual pass** on dashboard and `/studio`: spacing, typography, the
-   score/tier chip reading cleanly at 42/100 BASIC.
+   AND `index.html` copied to `serve-root/index.html`.
+5. **Read `TierProgress` before writing.** Probe `backend/lessons/models.py`
+   to see `update_progress`, `is_unlocked`, `is_completed`, and
+   `current_tier_for`. Write the unlock flip after the probe, with a test.
+6. **Commit `update_progress` as its own fix.** Backend change, no deploy
+   (`backend/**` is not in the paths filter).
 
 **Then (same day or next):**
 
-1. `TierProgress.update_progress()` auto-unlock (Day 106 finding 1;
-   15 lines plus a test).
-2. `fastapi.log` append mode (Day 107 defect; one-line fix).
-3. Screenshot the `/essays` page to
+1. **Visual pass on `/learn` and `/practice`.** Neither was exercised on
+   Day 115 or 116. Read the practice flow (correct/incorrect feedback,
+   next-question button) the way `/essays` and `/studio` were read, and
+   fix what the read finds.
+2. **Onboarding prompt on the empty dashboard.** The "0/0 lessons, 0%
+   score" block is honest data but reads as failure to a fresh user.
+   A "Start a lesson" call to action is the likely one-line fix.
+3. **Screenshot the dashboard and `/essays` to Drive** at
    `/content/drive/MyDrive/teachmewrite-ai/artifacts/`.
 
 
