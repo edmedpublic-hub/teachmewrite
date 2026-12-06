@@ -11,9 +11,9 @@ journey daily, prepare for an AI Engineering role.
 
 ---
 
-## Status (as of Day 115, 2026-12-05)
+## Status (as of Day 116, 2026-12-06)
 
-**Phase 2 (Frontend & UI) -- Day 11 of 50.**
+**Phase 2 (Frontend & UI) -- Day 12 of 50.**
 
 - Pillar 1 (Auth): Django JWT, working. Navbar shows actual unlocked tier via `/me/`.
 - Pillar 2 (AI Feedback): FastAPI on Cloud Run, working end-to-end via /studio.
@@ -47,7 +47,7 @@ backend/ Django + DRF (auth, curriculum, progress)
 frontend/ React (Vite) + Tailwind CSS
 ai-service/ FastAPI (Cloud Run, calls Claude Haiku)
 .github/workflows/ CI/CD (build, gate, deploy)
-book/ Daily chapters, day_100.md .. day_115.md
+book/ Daily chapters, day_100.md .. day_116.md
 notebooks/ Older Colab notebooks (Days 85-95)
 ARCHITECTURE.md System map (current as of Day 108)
 TRANSITION_PROMPT.md Bootstrap doc for a fresh chat session
@@ -156,6 +156,14 @@ pending, and why.
   -> Cloud Run -> Claude -> background callback -> `api.teachmewrite.com`
   -> `WritingFeedback` row (score 42, tier BASIC) -> `/essays` card.
   See `book/day_115.md`.
+- **Login errors are visible and persist (Day 116).** `handleApiError` names
+  the failure instead of "Network Error\`; the display reads from
+  `AuthContext` so it survives the `PublicRoute` re-mount; the axios
+  interceptor computes `isLoginRequest` and skips the refresh-and-redirect
+  branch for `/auth/token/` so a wrong password does not navigate away.
+  The dashboard fallback no longer claims "completed all lessons" on a
+  fresh account. See `book/day_116.md`.
+
 - **Django tunnel is stable and shipping (Days 111-113).** `api.teachmewrite.com` is a
   named cloudflared tunnel. `deploy.yml` line 59 points at it permanently.
 - **Pre-push probe required.** Any commit that triggers `deploy.yml` must be
