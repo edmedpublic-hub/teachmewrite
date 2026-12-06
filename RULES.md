@@ -65,6 +65,16 @@ Read this file before the first cell of any session.
     commits, each durable. Days 114 and 115 used the per-file shape with
     no loss. The trade is more commits for durability, and durability
     wins when the runtime can vanish between cells.
+17. **`ast.parse` catches `SyntaxError`, not `SyntaxWarning`.** Two Day 116
+    cells passed `ast.parse` and were still broken: one had an
+    `IndentationError` the check missed because the payload ran the broken
+    code through a nested `exec`, and one produced a stray backslash in a
+    committed README because `\\`` in a Python string is an invalid escape
+    that compiles with a warning and lands the backslash in the output. The
+    self-check should run with warnings promoted to errors:
+    `python -W error::SyntaxWarning -c "import ast; ast.parse(open(p).read())"`
+    and any string that can contain a backslash should be built from a
+    `textwrap.dedent` literal rather than from hand-escaped sequences.
 
 ## Part 2 -- What not to do
 
