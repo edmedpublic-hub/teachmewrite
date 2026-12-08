@@ -150,6 +150,22 @@ const Dashboard = () => {
         </div>
       </div>
 
+      {/* Onboarding prompt for a user with no completed lessons */}
+      {stats.completedLessons === 0 && (
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h3 className="font-semibold text-blue-900">Start your first lesson</h3>
+            <p className="text-blue-800 text-sm mt-1">You have not started a lesson yet. Browse the curriculum to begin at your tier.</p>
+          </div>
+          <Link
+            to="/learn"
+            className="bg-blue-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-blue-700 whitespace-nowrap"
+          >
+            Browse lessons →
+          </Link>
+        </div>
+      )}
+
       {/* Tier Progress */}
       <div className="bg-white rounded-xl shadow-lg p-6">
         <h2 className="text-xl font-bold mb-4">🎯 Tier Progress</h2>
