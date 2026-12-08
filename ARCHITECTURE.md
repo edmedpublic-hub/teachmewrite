@@ -1,6 +1,6 @@
 # TeachMeWrite -- System Architecture Map
 
-**Last updated:** Day 117 (2026-12-06)
+**Last updated:** Day 118 (2026-12-08)
 **Scope:** Current state of the running system. What exists, how it connects,
 what is wired vs. built-not-wired.
 
@@ -370,16 +370,6 @@ connected, not "mostly done."
 - **Browser E2E:** `student_css` sees 3 cards (91/82/75, newest first),
   expands one to show issues + rewrite.
 
-### 3.4 Tier auto-unlock on completion
-
-- **Blocker:** `TierProgress.update_progress()` sets `is_completed=True`
-  but never flips `is_unlocked` on the next tier.
-- **Consequence:** a student who masters all BASIC lessons stays locked
-  out of INTERMEDIATE. The futuristic lens (tier evolves) fails at the
-  exact moment it matters.
-- **Fix:** ~15 lines in `models.py` + a test. Small; scheduled Day 109
-  if time, Day 110 otherwise.
-
 ### 3.5 Tier-aware AI feedback
 
 - **Current:** `FeedbackRequest` has `student_text` + `level` (1-7). No
@@ -422,9 +412,12 @@ connected, not "mostly done."
 ### 3.10 Adaptive Learning Flow (practice + test)
 
 - **Current:** backend endpoints exist (`/adaptive/*`). Frontend
-  `PracticeView`, `TestView` exist. Not E2E-tested.
-- **Fix (Phase 2):** E2E test the practice -> test -> mastery flow like
-  we did for `/studio`.
+  `PracticeView` and `TestView` were read on Day 118 and gained explicit
+  zero-questions branches (`NoQuestionsState`). The practice -> test ->
+  mastery flow itself is still not E2E-tested.
+- **Fix (Day 119):** E2E test the practice -> test -> mastery flow like
+  we did for `/studio` on Day 115. The views' zero-data branches mean the
+  empty case will not crash; the flow's correctness on real data is unproven.
 
 ---
 
@@ -442,6 +435,7 @@ connected, not "mostly done."
 | 115 | Frontend on the named tunnel at `app.teachmewrite.com`; login fixed end-to-end (axios base, /api prefix, CORS, CSRF, seed users); persistence loop proven on the stable tunnel (callback 201, `WritingFeedback` row score 42 BASIC) | `book/day_115.md` section 1 |
 | 116 | Login errors visible and persistent; axios interceptor skips refresh-and-redirect for /auth/token/; dashboard fallback copy no longer claims completion on a fresh account; append-mode rule recorded in resume pattern (was a Colab cell, not repo code) | `book/day_116.md` section 1 |
 | 117 | Tier ladder closed end-to-end: `TierProgress.update_progress` flips `is_unlocked` on the next tier on completion (Day 106 finding 1). Committed regression test, both cases passing. Two pre-existing test failures in the same module recorded as Day 118 work | `book/day_117.md` section 1 |
+| 118 | Two pre-existing IntegrityError test failures closed (signal-created rows); `manage.py test lessons` 16/16. PracticeView and TestView gained zero-questions branches; dashboard gained a start-first-lesson banner at completedLessons === 0 | `book/day_118.md` section 1 |
 
 **The pattern:** each day proves one layer more than the last. Day 105's
 "E2E" was Pillars 1+2. Day 107's "E2E" was Pillars 1+2+3, locally. Day
