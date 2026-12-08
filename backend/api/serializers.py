@@ -407,17 +407,21 @@ class RegisterSerializer(serializers.ModelSerializer):
         user = User.objects.create_user(**validated_data)
         
         # Create user profile with role
-        UserProfile.objects.create(
+        UserProfile.objects.update_or_create(
             user=user,
-            role=role,
-            phone=phone
+            defaults={
+                "role": role,
+                "phone": phone,
+            },
         )
         
         # Create profile with education info
-        Profile.objects.create(
+        Profile.objects.update_or_create(
             user=user,
-            education_level=education_level,
-            country='Pakistan'
+            defaults={
+                "education_level": education_level,
+                "country": "Pakistan",
+            },
         )
         
         # Initialize tier progress
