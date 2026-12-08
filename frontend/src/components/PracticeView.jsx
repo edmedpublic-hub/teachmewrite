@@ -212,14 +212,14 @@ const PracticeView = () => {
                   {!isLastQuestion ? (
                     <button
                       onClick={handleNext}
-                      className="flex-1 px-10 py-4 bg-emerad-600 text-white rounded-xl font-bold hover:bg-slate-900 transition-all flex items-center justify-center gap-2"
+                      className="flex-1 px-10 py-4 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-2"
                     >
                       Next Question <ChevronRight size={18} />
                     </button>
                   ) : (
                     <button
                       onClick={finishSession}
-                      className="flex-1 px-10 py-4 bg-violet-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-100"
+                      className="flex-1 px-10 py-4 bg-violet-600 text-white rounded-xl font-bold hover:bg-violet-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-100"
                     >
                       Finish Practice <Send size={18} />
                     </button>
