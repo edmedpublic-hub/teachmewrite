@@ -132,6 +132,7 @@ const PracticeView = () => {
   if (gameState.loading) return <LoadingState />;
   if (gameState.error) return <ErrorState message={gameState.error} onRetry={loadData} />;
   if (gameState.result) return <ResultCard result={gameState.result} unitId={lessonUnitId} />;
+  if (gameState.questions.length === 0) return <NoQuestionsState unitId={lessonUnitId} />;
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-6 min-h-screen">
@@ -324,6 +325,20 @@ const ErrorState = ({ message, onRetry }) => (
     <button onClick={onRetry} className="px-8 py-3 bg-slate-800 text-white rounded-xl font-bold">Try Again</button>
   </div>
 );
+
+const NoQuestionsState = ({ unitId }) => {
+  const navigate = useNavigate();
+  return (
+    <div className="max-w-md mx-auto mt-20 text-center space-y-6">
+      <div className="bg-amber-50 p-6 rounded-3xl border border-amber-100">
+        <AlertCircle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
+        <h2 className="text-xl font-bold text-slate-800">No practice questions yet</h2>
+        <p className="text-slate-600 mt-2">This lesson does not have practice questions available. Pick another lesson from the curriculum.</p>
+      </div>
+      <button onClick={() => navigate("/learn")} className="px-8 py-3 bg-slate-800 text-white rounded-xl font-bold">Back to curriculum</button>
+    </div>
+  );
+};
 
 const ResultCard = ({ result, unitId }) => {
   const navigate = useNavigate();
