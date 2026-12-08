@@ -169,12 +169,16 @@ class TierProgressTest(TestCase):
     
     def test_mastery_percentage(self):
         """Test mastery percentage calculation"""
-        tier_progress = TierProgress.objects.create(
+        # The User post_save signal already created all four TierProgress
+        # rows for self.user. Use get_or_create and set the statistics on
+        # the existing row rather than trying to insert a duplicate.
+        tier_progress, _ = TierProgress.objects.get_or_create(
             user=self.user,
             tier=Tier.BASIC,
-            total_lessons=10,
-            mastered_lessons=5
         )
+        tier_progress.total_lessons = 10
+        tier_progress.mastered_lessons = 5
+        tier_progress.save(update_fields=["total_lessons", "mastered_lessons", "last_updated"])
         self.assertEqual(tier_progress.mastery_percentage, 50.0)
 
 
