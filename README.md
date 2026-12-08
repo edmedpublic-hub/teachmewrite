@@ -11,9 +11,9 @@ journey daily, prepare for an AI Engineering role.
 
 ---
 
-## Status (as of Day 117, 2026-12-06)
+## Status (as of Day 118, 2026-12-08)
 
-**Phase 2 (Frontend & UI) -- Day 13 of 50.**
+**Phase 2 (Frontend & UI) -- Day 14 of 50.**
 
 - Pillar 1 (Auth): Django JWT, working. Navbar shows actual unlocked tier via `/me/`.
 - Pillar 2 (AI Feedback): FastAPI on Cloud Run, working end-to-end via /studio.
@@ -47,7 +47,7 @@ backend/ Django + DRF (auth, curriculum, progress)
 frontend/ React (Vite) + Tailwind CSS
 ai-service/ FastAPI (Cloud Run, calls Claude Haiku)
 .github/workflows/ CI/CD (build, gate, deploy)
-book/ Daily chapters, day_100.md .. day_117.md
+book/ Daily chapters, day_100.md .. day_118.md (day_112.md is folded into day_113.md)
 notebooks/ Older Colab notebooks (Days 85-95)
 ARCHITECTURE.md System map (current as of Day 117)
 TRANSITION_PROMPT.md Bootstrap doc for a fresh chat session
@@ -150,33 +150,13 @@ pending, and why.
 
 ---
 
-## Known issues (open as of Day 117)
+## Known issues (open as of Day 118)
 
-- **Login works end-to-end (Day 115).** The six-failure chain that started
-  on Day 114 is fixed: relative axios base URL (now absolute with `/api`),
-  Django CORS (`CORS_ALLOWED_ORIGINS`), CSRF (`CSRF_TRUSTED_ORIGINS`),
-  ai-service CORS in `deploy.yml`, and the empty-runtime-DB seed. The
-  persistence loop is proven on the stable named tunnel: browser submit
-  -> Cloud Run -> Claude -> background callback -> `api.teachmewrite.com`
-  -> `WritingFeedback` row (score 42, tier BASIC) -> `/essays` card.
-  See `book/day_115.md`.
-- **Login errors are visible and persist (Day 116).** `handleApiError` names
-  the failure instead of "Network Error`; the display reads from
-  `AuthContext` so it survives the `PublicRoute` re-mount; the axios
-  interceptor computes `isLoginRequest` and skips the refresh-and-redirect
-  branch for `/auth/token/` so a wrong password does not navigate away.
-  The dashboard fallback no longer claims "completed all lessons" on a
-  fresh account. See `book/day_116.md`.
-
-- **Tier ladder works end-to-end (Day 117).** `TierProgress.update_progress`
-  flips `is_unlocked` on the next tier when the current tier is completed,
-  using `Tier.get_next_tier` (a helper defined and never called before).
-  Closes Day 106 finding 1: a student who masters every BASIC lesson now
-  graduates to INTERMEDIATE automatically. Regression test in
-  `backend/lessons/tests.py` covers the all-mastered positive and the
-  partial negative, both passing. Two pre-existing tests in the same
-  module fail on `IntegrityError` in setUp and are Day 118 work.
-  See `book/day_117.md`.
+- **Practice-to-mastery flow is not yet E2E-tested (open).** The
+  `PracticeView` and `TestView` components were read on Day 118 and gained
+  their zero-questions branches, but the flow -- browse unit, practice,
+  submit, test, mastery, tier advance -- has never been exercised end-to-end
+  in a browser. Day 119 primary task. See `ARCHITECTURE.md` section 3.10.
 
 - **Django tunnel is stable and shipping (Days 111-113).** `api.teachmewrite.com` is a
   named cloudflared tunnel. `deploy.yml` line 59 points at it permanently.
