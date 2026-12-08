@@ -1,6 +1,6 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 117 close (2026-12-06)
+**Last updated:** Day 118 close (2026-12-08)
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
 
@@ -41,7 +41,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
 
 ---
 
-## Current state (Day 117 close)
+## Current state (Day 118 close)
 
 - **Pillar 1 (Auth):** WORKING. Django JWT; Navbar shows actual unlocked tier.
 - **Pillar 2 (AI Feedback):** WORKING. /studio -> Cloud Run -> Claude -> render.
@@ -58,7 +58,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
   111-113 after three independent fixes: Secret Manager key, GitHub Actions
   secret, and prompt rule-3 disambiguation for case `g13`.
 - **GitHub main:** HEAD = Day 110 close commit (run `git log --oneline -1`)
-- **Book chapters:** `book/day_100.md` .. `book/day_117.md` (latest)
+- **Book chapters:** `book/day_100.md` .. `book/day_118.md` (latest; day_112.md is folded into day_113.md)
 
 **Resume gotchas (Days 110-111 findings):**
 
@@ -82,50 +82,37 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 118 opening task (60-90 minutes)
+## Day 119 opening task (60-90 minutes)
 
-**Primary: fix the two pre-existing test failures surfaced on Day 117.**
-Running `manage.py test lessons` showed 16 tests: 14 pass, 2 error on
-`IntegrityError: UNIQUE constraint failed`. Both are test-setup collisions
-with existing product behavior, unrelated to `update_progress`. See
-`book/day_117.md` section 4, Entry 2.
+**Primary: E2E the practice-to-mastery flow.** `ARCHITECTURE.md` section
+3.10 still lists the adaptive learning flow as untested end-to-end. The
+views were read on Day 118 and got their zero-questions branches; the
+flow itself -- browse a unit, open a practice set, answer, submit, see the
+result, then take the test -- has never been exercised in a browser on the
+named tunnel.
 
 1. **Bootstrap.** Cell 0.
-2. **Origin restart.** Cell 0.6 (`ALLOWED_HOSTS` includes both hostnames;
-   `config.yml` has both ingress rules).
-3. **Seed demo users.** Cell 0.6b.
-4. **Seed curriculum.** Run `backend/seed_learning_data.py`. The Day 117
-   test skipped without it; the skip printed PASS. This is now a required
-   step for any test run.
-5. **Frontend up.** `npm run build`, then `serve -s` rooted at
-   `/content/serve-root` with `dist/` copied to `serve-root/teach-me-write/`
-   AND `index.html` copied to `serve-root/index.html`.
-
-**The two failing tests:**
-
-- `APITestCase.test_user_registration` -- `UserProfile.objects.create(user=user)`
-  in `api/serializers.py:410` collides with a `UserProfile` that something
-  else (likely a `post_save` signal on `User`) already created. Diagnose
-  from the signal definition first, then choose: serializer uses
-  `get_or_create`, or the test asserts the existing behavior.
-- `TierProgressTest.test_mastery_percentage` -- the test calls
-  `TierProgress.objects.create(user=..., tier=...)` on a user that
-  `setUp` already passed through `initialize_user_tiers`. Use
-  `get_or_create`, or drop the init call when the test creates its own row.
-
-Each fix is one commit. Both are test-setup fixes, not product changes.
-Run `manage.py test lessons` at the end and expect 16/16.
+2. **Origin restart.** Cell 0.6.
+3. **Seed demo users + curriculum.** Cell 0.6b.
+4. **Frontend up.** Cell 0.7.
+5. **Browser E2E: practice.** Log in as `student_basic`. Open `/learn`,
+   pick a unit, open a lesson, start a practice set. Answer a question,
+   submit, confirm the feedback section renders. Finish the set and
+   confirm the result card appears.
+6. **Browser E2E: test.** Take the test for the same lesson, answer all
+   questions, submit, confirm the test result card and the mastery state.
+7. **Check `TierProgress`.** After the test, confirm the BASIC tier's
+   `mastered_lessons` increased in the database, and that the dashboard's
+   tier progress reflects it.
 
 **Then (same day or next):**
 
-1. **Visual pass on `/learn` and `/practice`.** Neither was exercised on
-   Days 115-117. Read the practice flow the way `/essays` and `/studio`
-   were read.
-2. **Onboarding prompt on the empty dashboard.** The "0/0 lessons, 0%"
-   block is honest data but reads as failure to a fresh user. A "Start a
-   lesson" call to action is the likely one-line fix.
-3. Screenshot the dashboard and `/essays` to Drive at
-   `/content/drive/MyDrive/teachmewrite-ai/artifacts/`.
+1. **Screenshot the dashboard and `/essays` to Drive** at
+   `/content/drive/MyDrive/teachmewrite-ai/artifacts/`. Day 115's E2E
+   evidence is in the transcript; a screenshot survives a runtime recycle.
+2. **Phase 2 UI polish remainder** if the practice E2E surfaces anything.
+3. **Update `ARCHITECTURE.md` 3.10** from "not E2E-tested" to the state the
+   E2E proves.
 
 
 ---
