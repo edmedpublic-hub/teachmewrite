@@ -75,6 +75,7 @@ const TestView = () => {
   if (state.loading) return <LoadingState />;
   if (state.error) return <ErrorState message={state.error} onRetry={fetchQuestions} />;
   if (state.result) return <TestResultCard result={state.result} unitId={lessonUnitId} onRetry={fetchQuestions} />;
+  if (state.questions.length === 0) return <NoQuestionsState />;
 
   const answeredCount = Object.keys(state.answers).length;
   const totalQuestions = state.questions.length;
@@ -282,5 +283,17 @@ const ErrorState = ({ message, onRetry }) => (
     <button onClick={onRetry} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold shadow-lg">Try Again</button>
   </div>
 );
+
+const NoQuestionsState = () => {
+  const navigate = useNavigate();
+  return (
+    <div className="max-w-md mx-auto mt-20 text-center p-10 bg-white rounded-[2.5rem] shadow-xl border border-amber-100">
+      <AlertCircle className="w-16 h-16 text-amber-500 mx-auto mb-6" />
+      <h2 className="text-2xl font-black text-slate-900">No test questions yet</h2>
+      <p className="text-slate-500 mt-3 mb-8 font-medium">This lesson does not have test questions available. Pick another lesson from the curriculum.</p>
+      <button onClick={() => navigate("/learn")} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold shadow-lg">Back to curriculum</button>
+    </div>
+  );
+};
 
 export default TestView;
