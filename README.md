@@ -11,9 +11,9 @@ journey daily, prepare for an AI Engineering role.
 
 ---
 
-## Status (as of Day 118, 2026-12-08)
+## Status (as of Day 119, 2026-12-09)
 
-**Phase 2 (Frontend & UI) -- Day 14 of 50.**
+**Phase 2 (Frontend & UI) -- Day 15 of 50.**
 
 - Pillar 1 (Auth): Django JWT, working. Navbar shows actual unlocked tier via `/me/`.
 - Pillar 2 (AI Feedback): FastAPI on Cloud Run, working end-to-end via /studio.
@@ -47,7 +47,7 @@ backend/ Django + DRF (auth, curriculum, progress)
 frontend/ React (Vite) + Tailwind CSS
 ai-service/ FastAPI (Cloud Run, calls Claude Haiku)
 .github/workflows/ CI/CD (build, gate, deploy)
-book/ Daily chapters, day_100.md .. day_118.md (day_112.md is folded into day_113.md)
+book/ Daily chapters, day_100.md .. day_119.md (day_112.md is folded into day_113.md)
 notebooks/ Older Colab notebooks (Days 85-95)
 ARCHITECTURE.md System map (current as of Day 117)
 TRANSITION_PROMPT.md Bootstrap doc for a fresh chat session
@@ -150,13 +150,18 @@ pending, and why.
 
 ---
 
-## Known issues (open as of Day 118)
+## Known issues (open as of Day 119)
 
-- **Practice-to-mastery flow is not yet E2E-tested (open).** The
-  `PracticeView` and `TestView` components were read on Day 118 and gained
-  their zero-questions branches, but the flow -- browse unit, practice,
-  submit, test, mastery, tier advance -- has never been exercised end-to-end
-  in a browser. Day 119 primary task. See `ARCHITECTURE.md` section 3.10.
+- **Question bank too thin for the 80% test threshold (open).**
+  Day 119 E2E ran the practice-to-mastery flow: it renders, accepts
+  answers, and submits. Completion logic is correct end-to-end --
+  `AdaptiveLearningEngine.evaluate_test` sets `status = 'COMPLETED'`
+  on a passing test and mirrors to `StudentProgress`. The problem is
+  the bank: 2-3 questions per lesson unit against a pass threshold of
+  80. On a two-question test the only passing score is 100. Every
+  lesson unit needs 8+ questions for the threshold to mean anything.
+  Day 120 primary task. See `book/day_119.md` section 1, Finding 3.
+
 
 - **Django tunnel is stable and shipping (Days 111-113).** `api.teachmewrite.com` is a
   named cloudflared tunnel. `deploy.yml` line 59 points at it permanently.
