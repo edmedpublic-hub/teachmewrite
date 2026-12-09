@@ -1,6 +1,6 @@
 # TeachMeWrite -- System Architecture Map
 
-**Last updated:** Day 118 (2026-12-08)
+**Last updated:** Day 119 (2026-12-09)
 **Scope:** Current state of the running system. What exists, how it connects,
 what is wired vs. built-not-wired.
 
@@ -411,13 +411,17 @@ connected, not "mostly done."
 
 ### 3.10 Adaptive Learning Flow (practice + test)
 
-- **Current:** backend endpoints exist (`/adaptive/*`). Frontend
-  `PracticeView` and `TestView` were read on Day 118 and gained explicit
-  zero-questions branches (`NoQuestionsState`). The practice -> test ->
-  mastery flow itself is still not E2E-tested.
-- **Fix (Day 119):** E2E test the practice -> test -> mastery flow like
-  we did for `/studio` on Day 115. The views' zero-data branches mean the
-  empty case will not crash; the flow's correctness on real data is unproven.
+- **Current:** backend endpoints exist (`/adaptive/*`). `PracticeView`
+  and `TestView` were read on Day 118 and gained explicit zero-questions
+  branches. Day 119 ran the flow end-to-end in a browser: questions
+  render, answers submit, results display. Completion logic is correct
+  -- `AdaptiveLearningEngine.evaluate_test` sets `status = 'COMPLETED'`
+  on a passing test and mirrors to `StudentProgress`.
+- **Gap (Day 120):** the question bank is 2-3 questions per lesson unit
+  against a pass threshold of 80. On a two-question test the only
+  passing score is 100. Every lesson unit needs 8+ questions for the
+  threshold to distinguish mastery from a coin flip. Expanding
+  `seed_learning_data.py` is the fix; the logic is not.
 
 ---
 
@@ -436,6 +440,7 @@ connected, not "mostly done."
 | 116 | Login errors visible and persistent; axios interceptor skips refresh-and-redirect for /auth/token/; dashboard fallback copy no longer claims completion on a fresh account; append-mode rule recorded in resume pattern (was a Colab cell, not repo code) | `book/day_116.md` section 1 |
 | 117 | Tier ladder closed end-to-end: `TierProgress.update_progress` flips `is_unlocked` on the next tier on completion (Day 106 finding 1). Committed regression test, both cases passing. Two pre-existing test failures in the same module recorded as Day 118 work | `book/day_117.md` section 1 |
 | 118 | Two pre-existing IntegrityError test failures closed (signal-created rows); `manage.py test lessons` 16/16. PracticeView and TestView gained zero-questions branches; dashboard gained a start-first-lesson banner at completedLessons === 0 | `book/day_118.md` section 1 |
+| 119 | Practice-to-mastery flow runs end-to-end in a browser: renders, accepts, submits; completion logic correct (engine sets COMPLETED on a passing test). Question bank 2-3 per lesson vs 80% threshold -- the gap is data, not code. Chrome network resets every api. request; Edge works | `book/day_119.md` section 1 |
 
 **The pattern:** each day proves one layer more than the last. Day 105's
 "E2E" was Pillars 1+2. Day 107's "E2E" was Pillars 1+2+3, locally. Day
