@@ -1,6 +1,6 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 118 close (2026-12-08)
+**Last updated:** Day 119 close (2026-12-09)
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
 
@@ -41,7 +41,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
 
 ---
 
-## Current state (Day 118 close)
+## Current state (Day 119 close)
 
 - **Pillar 1 (Auth):** WORKING. Django JWT; Navbar shows actual unlocked tier.
 - **Pillar 2 (AI Feedback):** WORKING. /studio -> Cloud Run -> Claude -> render.
@@ -58,7 +58,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
   111-113 after three independent fixes: Secret Manager key, GitHub Actions
   secret, and prompt rule-3 disambiguation for case `g13`.
 - **GitHub main:** HEAD = Day 110 close commit (run `git log --oneline -1`)
-- **Book chapters:** `book/day_100.md` .. `book/day_118.md` (latest; day_112.md is folded into day_113.md)
+- **Book chapters:** `book/day_100.md` .. `book/day_119.md` (latest; day_112.md is folded into day_113.md)
 
 **Resume gotchas (Days 110-111 findings):**
 
@@ -82,37 +82,40 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 119 opening task (60-90 minutes)
+## Day 120 opening task (60-90 minutes)
 
-**Primary: E2E the practice-to-mastery flow.** `ARCHITECTURE.md` section
-3.10 still lists the adaptive learning flow as untested end-to-end. The
-views were read on Day 118 and got their zero-questions branches; the
-flow itself -- browse a unit, open a practice set, answer, submit, see the
-result, then take the test -- has never been exercised in a browser on the
-named tunnel.
+**Primary: expand the question bank so an 80% test threshold is meaningful.**
+Day 119 found that the completion logic is correct and the question bank is
+too thin: 2-3 questions per lesson unit, against a test_pass_threshold of
+80. On a two-question test the only passing score is 100 -- one wrong
+answer fails the lesson. The getTestQuestions API already defaults to
+num_questions=8; the bank cannot supply 8 for any unit. See
+book/day_119.md section 1, Finding 3.
 
 1. **Bootstrap.** Cell 0.
 2. **Origin restart.** Cell 0.6.
 3. **Seed demo users + curriculum.** Cell 0.6b.
 4. **Frontend up.** Cell 0.7.
-5. **Browser E2E: practice.** Log in as `student_basic`. Open `/learn`,
-   pick a unit, open a lesson, start a practice set. Answer a question,
-   submit, confirm the feedback section renders. Finish the set and
-   confirm the result card appears.
-6. **Browser E2E: test.** Take the test for the same lesson, answer all
-   questions, submit, confirm the test result card and the mastery state.
-7. **Check `TierProgress`.** After the test, confirm the BASIC tier's
-   `mastered_lessons` increased in the database, and that the dashboard's
-   tier progress reflects it.
+5. **Write questions for the five lesson units.** seed_learning_data.py
+   already creates MCQ, JUMBLE, COMPLETION, and IDENTIFY types. Each unit
+   needs 8+ active questions, each with a correct answer and an explanation.
+   The content is English-grammar questions for the BASIC tier, aligned to
+   the lesson's teaching content.
+6. **Re-seed and verify the distribution.** The probe from Day 119 reports
+   the count per lesson unit; every unit must show 8 or more.
+7. **Browser E2E on Edge.** Log in as student_basic, take a test with the
+   expanded bank, and confirm the lesson reaches COMPLETED on a passing
+   score (87.5 or 100 on 8 questions against an 80 threshold).
 
 **Then (same day or next):**
 
-1. **Screenshot the dashboard and `/essays` to Drive** at
-   `/content/drive/MyDrive/teachmewrite-ai/artifacts/`. Day 115's E2E
-   evidence is in the transcript; a screenshot survives a runtime recycle.
-2. **Phase 2 UI polish remainder** if the practice E2E surfaces anything.
-3. **Update `ARCHITECTURE.md` 3.10** from "not E2E-tested" to the state the
-   E2E proves.
+1. **Broaden handleApiError's no-response message.** The Day 116 message
+   says to check the devtools console for a CORS error for any no-response
+   failure. On Day 119 the cause was QUIC and connection reset.
+2. **Read TestView's submit button block** (TestView.jsx:162-166). The
+   colour probe's five-line window did not capture its full class string.
+3. **Label consistency.** LessonTeachingView renders COMPLETED as
+   Mastered; UnitBrowser renders it as Completed. Two words, one state.
 
 
 ---
