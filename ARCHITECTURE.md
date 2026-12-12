@@ -1,6 +1,6 @@
 # TeachMeWrite -- System Architecture Map
 
-**Last updated:** Day 119 (2026-12-09)
+**Last updated:** Day 120 (2026-12-12)
 **Scope:** Current state of the running system. What exists, how it connects,
 what is wired vs. built-not-wired.
 
@@ -417,11 +417,34 @@ connected, not "mostly done."
   render, answers submit, results display. Completion logic is correct
   -- `AdaptiveLearningEngine.evaluate_test` sets `status = 'COMPLETED'`
   on a passing test and mirrors to `StudentProgress`.
-- **Gap (Day 120):** the question bank is 2-3 questions per lesson unit
-  against a pass threshold of 80. On a two-question test the only
-  passing score is 100. Every lesson unit needs 8+ questions for the
-  threshold to distinguish mastery from a coin flip. Expanding
-  `seed_learning_data.py` is the fix; the logic is not.
+- **Closed (Day 120):** `f3dcf67` expanded the bank from 11 to 44 active questions,
+  per-unit 9 / 9 / 10 / 8 / 8, every lesson unit at 8 or more. Type mix:
+  MCQ 20, IDENTIFY 13, JUMBLE 6, COMPLETION 5. On an 8-question test at an
+  80% threshold, one wrong answer passes at 87.5 and two wrong fail at 75 --
+  a mastery margin, which is what the expansion was for. The engine's grading
+  and threshold were never the problem; the data was, and data is content work.
+
+- **Open (Day 120):** the test-submit POST
+  (`POST /api/v1/adaptive/test/<id>/submit/`) times out in the browser with
+  no server-side log entry, under both QUIC and HTTP/2 tunnel protocols. The
+  route exists (`backend/api/urls.py`), the frontend calls it correctly
+  (`adaptiveAPI.submitTest` in `api.js`), the CORS preflight returns 200 with
+  `access-control-allow-origin: https://app.teachmewrite.com` and POST in the
+  allowed methods, the cloudflared log shows four stable registrations with
+  no unregistrations, and the GETs to the same host and path prefix succeed
+  from the same browser. The failure is at the browser-to-edge connection
+  layer. The next observation is the browser's Network-tab entry for the POST
+  -- whether it appears, its status (`(failed)`, `(canceled)`, `(pending)`,
+  `0`, or a number), its type, its time, and whether an `OPTIONS` entry
+  appears above it. See `book/day_120.md` section 4, Entries 5 and 6.
+
+- **`handleApiError` (Task B, open):** the no-response message says "check
+  the devtools console for a CORS error" for any no-response failure. Day 120
+  proved that misleading: the CORS preflight returned 200 with correct headers
+  while the request failed at the connection layer. Broaden to name the layer
+  without asserting the cause -- "the request did not reach the server --
+  check the devtools console for a network error (CORS, QUIC, or connection
+  refused)." Its own commit; deferred to Day 121.
 
 ---
 
@@ -441,6 +464,12 @@ connected, not "mostly done."
 | 117 | Tier ladder closed end-to-end: `TierProgress.update_progress` flips `is_unlocked` on the next tier on completion (Day 106 finding 1). Committed regression test, both cases passing. Two pre-existing test failures in the same module recorded as Day 118 work | `book/day_117.md` section 1 |
 | 118 | Two pre-existing IntegrityError test failures closed (signal-created rows); `manage.py test lessons` 16/16. PracticeView and TestView gained zero-questions branches; dashboard gained a start-first-lesson banner at completedLessons === 0 | `book/day_118.md` section 1 |
 | 119 | Practice-to-mastery flow runs end-to-end in a browser: renders, accepts, submits; completion logic correct (engine sets COMPLETED on a passing test). Question bank 2-3 per lesson vs 80% threshold -- the gap is data, not code. Chrome network resets every api. request; Edge works | `book/day_119.md` section 1 |
+| 120 | Question bank expanded 11 -> 44 (`f3dcf67`), per-unit 9 / 9 / 10 / 8 / 8;
+  the practice-to-test flow proven on a fresh VM (practice write present: `status=TEST`,
+  `practice_best_score=80`); the test-submit POST times out at the browser-to-edge
+  connection layer with no server log entry, under both QUIC and HTTP/2, not fixed.
+  `handleApiError`'s "CORS error" message confirmed misleading (the CORS preflight
+  returns 200 with correct headers). | `book/day_120.md` section 1 |
 
 **The pattern:** each day proves one layer more than the last. Day 105's
 "E2E" was Pillars 1+2. Day 107's "E2E" was Pillars 1+2+3, locally. Day
