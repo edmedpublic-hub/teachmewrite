@@ -1,6 +1,6 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 119 close (2026-12-09)
+**Last updated:** Day 120 close (2026-12-12)
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
 
@@ -41,7 +41,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
 
 ---
 
-## Current state (Day 119 close)
+## Current state (Day 120 close)
 
 - **Pillar 1 (Auth):** WORKING. Django JWT; Navbar shows actual unlocked tier.
 - **Pillar 2 (AI Feedback):** WORKING. /studio -> Cloud Run -> Claude -> render.
@@ -53,6 +53,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
     - **Day 111: Django tunnel is named and stable.** `api.teachmewrite.com`.
     Per-session `deploy.yml` edit retired. Commit `83e25e0`.
 - **"My Essays" UI:** SHIPPED Day 109. /essays route, Navbar link, paginated.
+- **Question bank:** 44 active questions (Day 120 `f3dcf67`), per-unit 9 / 9 / 10 / 8 / 8; every lesson unit has 8 or more, so an 8-question test at an 80% threshold has a mastery margin (one wrong passes at 87.5, two wrong fails at 75).
 - **Live Cloud Run:** `1d9a2e1` (Day 113) — revision `teachmewrite-ai-00103-ruz`
   at 100% traffic. Gate 20/20, run `45877905216`. `83e25e0` shipped Days
   111-113 after three independent fixes: Secret Manager key, GitHub Actions
@@ -82,42 +83,19 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 120 opening task (60-90 minutes)
+## Day 121 opening task
 
-**Primary: expand the question bank so an 80% test threshold is meaningful.**
-Day 119 found that the completion logic is correct and the question bank is
-too thin: 2-3 questions per lesson unit, against a test_pass_threshold of
-80. On a two-question test the only passing score is 100 -- one wrong
-answer fails the lesson. The getTestQuestions API already defaults to
-num_questions=8; the bank cannot supply 8 for any unit. See
-book/day_119.md section 1, Finding 3.
+**Primary: fix the test-submit timeout (the Day 120 open item), then finish Tasks B and D and decide the per-question review.** Day 120's `f3dcf67` shipped the 44-question bank; the practice half of the flow is proven and the practice write is present in the DB. The test-submit POST (`POST /api/v1/adaptive/test/<id>/submit/`) times out in the browser with no server log entry, under both QUIC and HTTP/2, and the route, the CORS preflight, the tunnel, and the submit handler are all confirmed correct -- the failure is at the browser-to-edge connection layer. See `book/day_120.md` section 4, Entries 5 and 6.
 
-1. **Bootstrap.** Cell 0.
-2. **Origin restart.** Cell 0.6.
-3. **Seed demo users + curriculum.** Cell 0.6b.
-4. **Frontend up.** Cell 0.7.
-5. **Write questions for the five lesson units.** seed_learning_data.py
-   already creates MCQ, JUMBLE, COMPLETION, and IDENTIFY types. Each unit
-   needs 8+ active questions, each with a correct answer and an explanation.
-   The content is English-grammar questions for the BASIC tier, aligned to
-   the lesson's teaching content.
-6. **Re-seed and verify the distribution.** The probe from Day 119 reports
-   the count per lesson unit; every unit must show 8 or more.
-7. **Browser E2E on Edge.** Log in as student_basic, take a test with the
-   expanded bank, and confirm the lesson reaches COMPLETED on a passing
-   score (87.5 or 100 on 8 questions against an 80 threshold).
+1. **Bootstrap.** Cell 1, Cell 0.6, Cell 0.6b, Cell 0.7-full, `CELL S` (session snapshot before each browser testing session).
+2. **Browser Network-tab observation on the test-submit POST** -- does the entry appear, what is its status (`(failed)`, `(canceled)`, `(pending)`, `0`, or a number), its type, its time, and does an `OPTIONS` entry appear above it. This is the one missing observation; it names the fix.
+3. **Fix the test submit** -- retry-with-backoff around `adaptiveAPI.submitTest` in `api.js` (its own commit) if the request is being dropped, or a targeted fix if a status response appears.
+4. **Task B -- broaden `handleApiError`'s no-response message** to "the request did not reach the server -- check the devtools console for a network error (CORS, QUIC, or connection refused)" (its own commit). The message was demonstrably misleading on Day 120: the CORS preflight returned 200 with correct headers, and the failure was at the connection layer.
+5. **Task D -- COMPLETED vs. Mastered label consistency** between `LessonTeachingView` and `UnitBrowser` (its own commit).
+6. **Per-question right/wrong review on the result card** -- `evaluate_test` already returns `correct_answers` and `incorrect_answers`; `TestResultCard` renders score and threshold but not the breakdown. A UI addition; decision needed on whether to include it in Day 121.
+7. **`_check_answer` normalization** -- strip terminal punctuation and collapse whitespace so JUMBLE/COMPLETION accept what a human would. The 33 Day 120 questions were authored to survive the current exact-match rule, but the workaround is visible in the JUMBLE prompts.
 
-**Then (same day or next):**
-
-1. **Broaden handleApiError's no-response message.** The Day 116 message
-   says to check the devtools console for a CORS error for any no-response
-   failure. On Day 119 the cause was QUIC and connection reset.
-2. **Read TestView's submit button block** (TestView.jsx:162-166). The
-   colour probe's five-line window did not capture its full class string.
-3. **Label consistency.** LessonTeachingView renders COMPLETED as
-   Mastered; UnitBrowser renders it as Completed. Two words, one state.
-
-
+---
 ---
 
 ## Resume pattern (fresh Colab session)
