@@ -11,7 +11,9 @@ journey daily, prepare for an AI Engineering role.
 
 ---
 
-## Status (as of Day 119, 2026-12-09)
+## Status (as of Day 120, 2026-12-12)
+
+**Question bank:** 44 active questions across 5 lesson units, per-unit 9 / 9 / 10 / 8 / 8 (Day 120 `f3dcf67`). Every lesson unit has 8 or more, so an 8-question test at the 80% threshold has a mastery margin: one wrong answer passes at 87.5, two wrong fail at 75.
 
 **Phase 2 (Frontend & UI) -- Day 15 of 50.**
 
@@ -78,6 +80,7 @@ The resume pattern, one concern per cell. The authoritative version lives in
 `TRANSITION_PROMPT.md`; this is the summary.
 
 1. **Cell 0**: bootstrap -- mount Drive, read Colab Secrets into `os.environ`,
+   **Current scripted bootstrap (Day 120):** Cell 1 (clone + secrets), Cell 0.6 (env, pip, migrate, Django, cloudflared, two public 401s), Cell 0.6b (users + seed, 44 questions), Cell 0.7-full (npm build, serve, three public 200s). Run the read-only `CELL S` session snapshot before each browser testing session.
    set git identity, clone repo at `main`.
 2. **Cell 0.6**: origin restart -- write `backend/.env` from the Drive key,
    pip install, migrate, runserver on `:8000`, load named-tunnel credentials
@@ -150,19 +153,25 @@ pending, and why.
 
 ---
 
-## Known issues (open as of Day 119)
+## Known issues (open as of Day 120)
 
-- **Question bank too thin for the 80% test threshold (open).**
-  Day 119 E2E ran the practice-to-mastery flow: it renders, accepts
-  answers, and submits. Completion logic is correct end-to-end --
-  `AdaptiveLearningEngine.evaluate_test` sets `status = 'COMPLETED'`
-  on a passing test and mirrors to `StudentProgress`. The problem is
-  the bank: 2-3 questions per lesson unit against a pass threshold of
-  80. On a two-question test the only passing score is 100. Every
-  lesson unit needs 8+ questions for the threshold to mean anything.
-  Day 120 primary task. See `book/day_119.md` section 1, Finding 3.
+- **Test-submit timeout on the adaptive test page (open).**
+  `POST /api/v1/adaptive/test/<id>/submit/` times out in the browser with
+  no server-side log entry, under both QUIC and HTTP/2 tunnel protocols.
+  The route exists, the CORS preflight returns 200 with correct headers,
+  the tunnel is stable, and the submit handler in `TestView.jsx` is
+  correct; the failure is at the browser-to-edge connection layer. The
+  next observation is the browser's Network-tab entry for the POST --
+  whether it appears, its status, its type, its time, and whether an
+  `OPTIONS` entry appears above it. See `book/day_120.md` section 4,
+  Entries 5 and 6.
 
-
+- **`handleApiError` no-response message says "CORS error" but the
+  cause is often the network layer (CORS, QUIC, or connection refused).**
+  Day 120 surfaced this: the CORS preflight returned 200 with correct
+  headers while the request failed at the connection layer. Task B,
+  deferred to Day 121: broaden the message to name the layer without
+  asserting the cause.
 - **Django tunnel is stable and shipping (Days 111-113).** `api.teachmewrite.com` is a
   named cloudflared tunnel. `deploy.yml` line 59 points at it permanently.
 - **Pre-push probe required.** Any commit that triggers `deploy.yml` must be
