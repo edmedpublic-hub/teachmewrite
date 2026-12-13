@@ -6,6 +6,8 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.teachmewr
 // Create axios instance
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 15000,  // per-attempt timeout; without it a stalled QUIC connection
+                   // only ends when the browser's idle timer fires
   headers: {
     'Content-Type': 'application/json',
   },
@@ -28,6 +30,26 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+
+    // Network-layer retry: the request never reached the server (QUIC idle
+    // drop, connection reset, or per-attempt timeout). Retry with backoff,
+    // up to MAX_RETRIES, on the same config. Never retry a 4xx/5xx that the
+    // server actually returned -- error.response is set in that case.
+    const MAX_RETRIES = 2;
+    const RETRY_DELAYS = [400, 1200];
+    const isNetworkError = !error.response && (
+      error.code === 'ERR_NETWORK' || error.code === 'ECONNABORTED'
+    );
+    if (isNetworkError && originalRequest) {
+      const attempt = (originalRequest._retryCount || 0) + 1;
+      if (attempt <= MAX_RETRIES) {
+        originalRequest._retryCount = attempt;
+        await new Promise(r => setTimeout(r, RETRY_DELAYS[attempt - 1]));
+        return api.request(originalRequest);
+      }
+      error._retriesExhausted = true;
+    }
+
     
     const url = originalRequest?.url || '';
     // Do not treat a 401 from the login endpoint as session expiry.
