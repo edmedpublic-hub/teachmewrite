@@ -1,6 +1,6 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 120 close (2026-12-12)
+**Last updated:** Day 121 close (2026-12-13)
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
 
@@ -41,7 +41,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
 
 ---
 
-## Current state (Day 120 close)
+## Current state (Day 121 close)
 
 - **Pillar 1 (Auth):** WORKING. Django JWT; Navbar shows actual unlocked tier.
 - **Pillar 2 (AI Feedback):** WORKING. /studio -> Cloud Run -> Claude -> render.
@@ -54,6 +54,8 @@ and stable (Django); the other is still a quick tunnel (Vite).
     Per-session `deploy.yml` edit retired. Commit `83e25e0`.
 - **"My Essays" UI:** SHIPPED Day 109. /essays route, Navbar link, paginated.
 - **Question bank:** 44 active questions (Day 120 `f3dcf67`), per-unit 9 / 9 / 10 / 8 / 8; every lesson unit has 8 or more, so an 8-question test at an 80% threshold has a mastery margin (one wrong passes at 87.5, two wrong fails at 75).
+- **Adaptive E2E proven end-to-end (Day 121).** `Punctuation Basics` reached `status=COMPLETED` on a 100% test with `StudentProgress is_completed=True`; unit 4 unlocked to `NOT_STARTED`. The test-submit POST drops at the QUIC layer intermittently; the retry in `api.js` (`ec32e58`, 3 attempts, 400/1200ms) absorbs the drop, and `_check_answer` (`e626cfd`) normalizes terminal punctuation/whitespace for JUMBLE/COMPLETION so human answers grade correctly.
+- **Day 121 commits on `origin/main`:** `ec32e58` (retry), `cdc7c1b` (Task B message), `e626cfd` (`_check_answer`), `1041ec2` (review card), `12620d9` (Task D label), `70b2bd3` (CSS `@import` fix).
 - **Live Cloud Run:** `1d9a2e1` (Day 113) — revision `teachmewrite-ai-00103-ruz`
   at 100% traffic. Gate 20/20, run `45877905216`. `83e25e0` shipped Days
   111-113 after three independent fixes: Secret Manager key, GitHub Actions
@@ -83,18 +85,17 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 121 opening task
+## Day 122 opening task
 
-**Primary: fix the test-submit timeout (the Day 120 open item), then finish Tasks B and D and decide the per-question review.** Day 120's `f3dcf67` shipped the 44-question bank; the practice half of the flow is proven and the practice write is present in the DB. The test-submit POST (`POST /api/v1/adaptive/test/<id>/submit/`) times out in the browser with no server log entry, under both QUIC and HTTP/2, and the route, the CORS preflight, the tunnel, and the submit handler are all confirmed correct -- the failure is at the browser-to-edge connection layer. See `book/day_120.md` section 4, Entries 5 and 6.
+**Primary: look-and-feel pass over the practice, test, review, unit browser, and lesson-teaching views.** The pages work; the E2E is proven. They are not refined: typography, spacing, visual hierarchy, and mobile layout are the user's judgment from Day 121 close. This is a design pass, not the CSS bug from Day 121 (the malformed `@import` is fixed and the asset is served correctly). See `book/day_121.md` section 4, Entry 5.
 
-1. **Bootstrap.** Cell 1, Cell 0.6, Cell 0.6b, Cell 0.7-full, `CELL S` (session snapshot before each browser testing session).
-2. **Browser Network-tab observation on the test-submit POST** -- does the entry appear, what is its status (`(failed)`, `(canceled)`, `(pending)`, `0`, or a number), its type, its time, and does an `OPTIONS` entry appear above it. This is the one missing observation; it names the fix.
-3. **Fix the test submit** -- retry-with-backoff around `adaptiveAPI.submitTest` in `api.js` (its own commit) if the request is being dropped, or a targeted fix if a status response appears.
-4. **Task B -- broaden `handleApiError`'s no-response message** to "the request did not reach the server -- check the devtools console for a network error (CORS, QUIC, or connection refused)" (its own commit). The message was demonstrably misleading on Day 120: the CORS preflight returned 200 with correct headers, and the failure was at the connection layer.
-5. **Task D -- COMPLETED vs. Mastered label consistency** between `LessonTeachingView` and `UnitBrowser` (its own commit).
-6. **Per-question right/wrong review on the result card** -- `evaluate_test` already returns `correct_answers` and `incorrect_answers`; `TestResultCard` renders score and threshold but not the breakdown. A UI addition; decision needed on whether to include it in Day 121.
-7. **`_check_answer` normalization** -- strip terminal punctuation and collapse whitespace so JUMBLE/COMPLETION accept what a human would. The 33 Day 120 questions were authored to survive the current exact-match rule, but the workaround is visible in the JUMBLE prompts.
+1. **Bootstrap.** Cell 1, Cell 0.6, Cell 0.6b, Cell 0.7-full, `CELL S` (session snapshot before each browser turn).
+2. **Look-and-feel pass** over: `/practice/3` (question card, answer inputs, submit button), `/test/3` (same, plus the review card), `/learn` (unit cards, badges), `/learn/lesson/3` (teaching content, start buttons). One page per turn, observe, adjust, re-observe.
+3. **"Retrying" UX** -- during the retry backoff (400ms/1200ms), the user currently sees `handleApiError`'s error message even though a retry is in flight. Add a "retrying..." state so the message is honest about what the client is doing.
+4. **Client-side idempotency for the adaptive POSTs (candidate)** -- a request id header the backend can use to dedupe `test_attempts`/`practice_attempts`. The retry currently double-increments when only the response is lost. Day 123+ candidate, not urgent.
+5. **`RULES.md` build-stderr rule (candidate)** -- if the Day 122 close earns it: "a build that exits 0 with stderr warnings is checked, not ignored." The Day 121 CSS bug was a warning visible for a day.
 
+---
 ---
 ---
 
