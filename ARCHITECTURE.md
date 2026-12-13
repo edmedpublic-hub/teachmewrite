@@ -1,6 +1,6 @@
 # TeachMeWrite -- System Architecture Map
 
-**Last updated:** Day 120 (2026-12-12)
+**Last updated:** Day 121 (2026-12-13)
 **Scope:** Current state of the running system. What exists, how it connects,
 what is wired vs. built-not-wired.
 
@@ -424,29 +424,25 @@ connected, not "mostly done."
   a mastery margin, which is what the expansion was for. The engine's grading
   and threshold were never the problem; the data was, and data is content work.
 
-- **Open (Day 120):** the test-submit POST
-  (`POST /api/v1/adaptive/test/<id>/submit/`) times out in the browser with
-  no server-side log entry, under both QUIC and HTTP/2 tunnel protocols. The
-  route exists (`backend/api/urls.py`), the frontend calls it correctly
-  (`adaptiveAPI.submitTest` in `api.js`), the CORS preflight returns 200 with
-  `access-control-allow-origin: https://app.teachmewrite.com` and POST in the
-  allowed methods, the cloudflared log shows four stable registrations with
-  no unregistrations, and the GETs to the same host and path prefix succeed
-  from the same browser. The failure is at the browser-to-edge connection
-  layer. The next observation is the browser's Network-tab entry for the POST
-  -- whether it appears, its status (`(failed)`, `(canceled)`, `(pending)`,
-  `0`, or a number), its type, its time, and whether an `OPTIONS` entry
-  appears above it. See `book/day_120.md` section 4, Entries 5 and 6.
+- **Closed (Day 121):** `ec32e58` added a 3-attempt retry (400ms/1200ms backoff, 15s
+  per-attempt timeout) around the `api.` calls, and `e626cfd` normalized terminal
+  punctuation/whitespace in `_check_answer` for JUMBLE/COMPLETION so human answers
+  grade correctly. The practice-to-test-to-review flow now reaches `status=COMPLETED`
+  on a 100% test with `StudentProgress is_completed=True` and the next unit unlocked.
+  The first test POST drops at the QUIC layer intermittently; the retry absorbs the
+  drop, and the second attempt reaches Django and evaluates. The underlying
+  `ERR_QUIC_PROTOCOL_ERROR.QUIC_NETWORK_IDLE_TIMEOUT` between browser and edge is a
+  browser/network property, not a repo fix. See `book/day_121.md` section 4, Entry 3.
 
-- **`handleApiError` (Task B, open):** the no-response message says "check
-  the devtools console for a CORS error" for any no-response failure. Day 120
-  proved that misleading: the CORS preflight returned 200 with correct headers
-  while the request failed at the connection layer. Broaden to name the layer
-  without asserting the cause -- "the request did not reach the server --
-  check the devtools console for a network error (CORS, QUIC, or connection
-  refused)." Its own commit; deferred to Day 121.
-
----
+- **Open (Day 121):** during the retry's backoff window the user sees `handleApiError`'s
+  error message even though a retry is in flight and will likely succeed. A "retrying"
+  state ("Connection dropped, retrying...") would be honest about what the client is
+  doing. Day 122 fix; the message itself (`cdc7c1b`) already names the layer honestly.
+- **Closed (Day 121):** `cdc7c1b` broadened the no-response message to "The request did
+  not reach the server -- check the devtools console for a network error (CORS, QUIC, or
+  connection refused)." and appended " Retried 3 times." when the retry exhausted. Day
+  120 had proven the old "CORS error" wording misleading: the CORS preflight returns 200
+  with correct headers while the request dies at the connection layer.
 
 ## Verification state (day-by-day)
 
@@ -470,6 +466,7 @@ connected, not "mostly done."
   connection layer with no server log entry, under both QUIC and HTTP/2, not fixed.
   `handleApiError`'s "CORS error" message confirmed misleading (the CORS preflight
   returns 200 with correct headers). | `book/day_120.md` section 1 |
+| 121 | Adaptive E2E closed on evidence: `Punctuation Basics` `status=COMPLETED`, `test_last_score=100%`, `StudentProgress is_completed=True`, unit 4 `NOT_STARTED`. Retry (`ec32e58`) absorbs the QUIC drop on the test POST; `_check_answer` (`e626cfd`) normalizes JUMBLE/COMPLETION; review card (`1041ec2`) renders correct/incorrect with explanations; Task B (`cdc7c1b`) fixes the misleading message; Task D (`12620d9`) aligns COMPLETED to "Completed"; CSS `@import` bug fixed (`70b2bd3`) and build stderr now clean. | `book/day_121.md` section 1 |
 
 **The pattern:** each day proves one layer more than the last. Day 105's
 "E2E" was Pillars 1+2. Day 107's "E2E" was Pillars 1+2+3, locally. Day
