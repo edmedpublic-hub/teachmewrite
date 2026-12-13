@@ -57,7 +57,7 @@ const LessonTeachingView = () => {
 
   const getStatusConfig = (status) => {
     const configs = {
-      COMPLETED: { color: 'bg-emerald-100 text-emerald-700', label: 'Mastered' },
+      COMPLETED: { color: 'bg-emerald-100 text-emerald-700', label: 'Completed' },
       TEST: { color: 'bg-violet-100 text-violet-700', label: 'Test Ready' },
       PRACTICE: { color: 'bg-amber-100 text-amber-700', label: 'In Progress' },
       default: { color: 'bg-slate-100 text-slate-600', label: 'Not Started' }
