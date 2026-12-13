@@ -11,9 +11,13 @@ journey daily, prepare for an AI Engineering role.
 
 ---
 
-## Status (as of Day 120, 2026-12-12)
+- **Look and feel (open).** The pages work and the flow is proven; the user's judgment on Day 121 close was that they are not refined (typography, spacing, visual hierarchy, mobile layout). Day 122 first item -- a design pass, not a bug. The CSS `@import` bug (`70b2bd3`) was a separate issue and is fixed: the asset is served with `text/css` and the build stderr is clean.
+
+## Status (as of Day 121, 2026-12-13)
 
 **Question bank:** 44 active questions across 5 lesson units, per-unit 9 / 9 / 10 / 8 / 8 (Day 120 `f3dcf67`). Every lesson unit has 8 or more, so an 8-question test at the 80% threshold has a mastery margin: one wrong answer passes at 87.5, two wrong fail at 75.
+
+**Adaptive E2E proven end-to-end (Day 121).** `Punctuation Basics` reached `status=COMPLETED` on a 100% test with `StudentProgress is_completed=True`; the next unit unlocked. The practice-to-test-to-review flow runs on a fresh VM, and the per-question review card shows correct/incorrect answers with explanations. The `handleApiError` no-response message now names the layer instead of asserting CORS (`cdc7c1b`).
 
 **Phase 2 (Frontend & UI) -- Day 15 of 50.**
 
@@ -153,44 +157,17 @@ pending, and why.
 
 ---
 
-## Known issues (open as of Day 120)
+## Known issues (open as of Day 121)
 
-- **Test-submit timeout on the adaptive test page (open).**
-  `POST /api/v1/adaptive/test/<id>/submit/` times out in the browser with
-  no server-side log entry, under both QUIC and HTTP/2 tunnel protocols.
-  The route exists, the CORS preflight returns 200 with correct headers,
-  the tunnel is stable, and the submit handler in `TestView.jsx` is
-  correct; the failure is at the browser-to-edge connection layer. The
-  next observation is the browser's Network-tab entry for the POST --
-  whether it appears, its status, its type, its time, and whether an
-  `OPTIONS` entry appears above it. See `book/day_120.md` section 4,
-  Entries 5 and 6.
+- **Test-submit POST still drops at the QUIC layer intermittently, but the retry absorbs it.
+  (open, mitigated).** `ec32e58` added a 3-attempt retry with 400ms/1200ms backoff around
+  the `api.` calls and a 15s per-attempt timeout. The test flow now reaches `COMPLETED`
+  on a passing score even when the first attempt drops; the underlying
+  `ERR_QUIC_PROTOCOL_ERROR.QUIC_NETWORK_IDLE_TIMEOUT` between browser and edge is a
+  browser/network property, not fixable in the repo. During the retry's backoff window
+  the user still sees an error message before the retry succeeds -- the "retrying" UX
+  is Day 122. See `book/day_121.md` section 4, Entry 3.
 
-- **`handleApiError` no-response message says "CORS error" but the
-  cause is often the network layer (CORS, QUIC, or connection refused).**
-  Day 120 surfaced this: the CORS preflight returned 200 with correct
-  headers while the request failed at the connection layer. Task B,
-  deferred to Day 121: broaden the message to name the layer without
-  asserting the cause.
-- **Django tunnel is stable and shipping (Days 111-113).** `api.teachmewrite.com` is a
-  named cloudflared tunnel. `deploy.yml` line 59 points at it permanently.
-- **Pre-push probe required.** Any commit that triggers `deploy.yml` must be
-  pushed while `api.teachmewrite.com` answers 401 on `/api/v1/users/me/` and
-  401 on the callback with no `X-Internal-Key`. The golden-set gate calls
-  the ai-service synchronously and fails closed when the origin is down.
-  See `book/day_111.md` section 4, Entry 3.
-- **`urllib` probes need an explicit User-Agent.** Cloudflare Browser
-  Integrity Check returns 403 / `error code: 1010` for the default
-  `Python-urllib/...` UA. `requests` / `httpx` defaults pass. See
-  `book/day_111.md` section 4, Entry 2.
-- **Colab Secrets are not `os.environ`.** Use `google.colab.userdata.get()`,
-  then export to `os.environ` in a shim cell. See `book/day_111.md` section
-  4, Entry 1.
-- **`essaysAPI` in api.js is appended after `export default api;`** -- ES module valid, stylistically unconventional. Refactor when api.js next changes.
-- **Browser E2E screenshots not yet saved to Drive.** The Day 115 E2E proved the loop (callback 201, WritingFeedback row, `/essays` card) in the transcript. Saving a screenshot to `/content/drive/MyDrive/teachmewrite-ai/artifacts/` is a Day 118 task.
-- **Test-harness discipline:** see Day 107 entries 1-5, Day 108 entries 5-6, Day 109 entries 1-5, Day 110 entries 1-3. Rules captured in Day 107 section 5.2, Day 109 section 5.6, Day 110 section 5.2.
-
----
 
 ## Working conventions
 
