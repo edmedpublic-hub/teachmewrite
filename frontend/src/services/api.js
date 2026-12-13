@@ -319,8 +319,9 @@ export const handleApiError = (error) => {
     return {
       error: true,
       message:
-        'Cannot reach the API at api.teachmewrite.com. The browser blocked '
-        + 'the request — check the devtools console for a CORS error.',
+        'The request did not reach the server — check the devtools '
+        + 'console for a network error (CORS, QUIC, or connection refused).'
+        + (error._retriesExhausted ? ' Retried 3 times.' : ''),
       status: 0,
     };
   }
