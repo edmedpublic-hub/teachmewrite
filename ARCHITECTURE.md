@@ -438,6 +438,8 @@ connected, not "mostly done."
   error message even though a retry is in flight and will likely succeed. A "retrying"
   state ("Connection dropped, retrying...") would be honest about what the client is
   doing. Day 122 fix; the message itself (`cdc7c1b`) already names the layer honestly.
+
+- **Open (Day 121):** look and feel -- the pages work and the flow is proven, but the user's judgment on Day 121 close was that they are not refined (typography, spacing, visual hierarchy, mobile layout). Day 122 first item -- a design pass, not a bug. The CSS `@import` bug (`70b2bd3`) was a separate issue and is fixed; the CSS asset serves with `text/css` and build stderr is clean.
 - **Closed (Day 121):** `cdc7c1b` broadened the no-response message to "The request did
   not reach the server -- check the devtools console for a network error (CORS, QUIC, or
   connection refused)." and appended " Retried 3 times." when the retry exhausted. Day
