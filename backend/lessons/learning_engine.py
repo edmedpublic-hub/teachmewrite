@@ -270,6 +270,18 @@ class AdaptiveLearningEngine:
                     user = question.options[idx].strip().lower()
             except (ValueError, TypeError):
                 pass
+        # Normalize terminal punctuation and internal whitespace for non-MCQ
+        # types so a student who types the right words without the trailing
+        # period (or with extra spaces) is not marked wrong. The empty-guard
+        # keeps an answer that is itself punctuation (e.g. COMPLETION '?')
+        # intact.
+        if question.question_type != 'MCQ':
+            def _norm(s):
+                s2 = ' '.join(s.split())
+                stripped = s2.rstrip('.?!,;:')
+                return stripped if stripped else s2
+            correct = _norm(correct)
+            user = _norm(user)
         return correct == user
     
     def _get_practice_feedback(self, score, weak_concepts):
