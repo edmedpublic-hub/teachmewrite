@@ -234,6 +234,38 @@ const TestResultCard = ({ result, unitId, onRetry }) => {
             "{result.feedback?.message || result.feedback}"
           </p>
 
+          {(result.correct_answers?.length || result.incorrect_answers?.length) ? (
+            <div className="text-left mt-8">
+              <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
+                Question Review
+              </h3>
+              {(result.correct_answers || []).map((qa) => (
+                <div key={`c-${qa.question_id}`} className="mb-3 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-100">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle size={20} className="text-emerald-600 mt-0.5 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold text-slate-800 text-sm">{qa.question}</p>
+                      <p className="text-emerald-700 text-sm mt-1"><span className="font-bold">Your answer:</span> {qa.your_answer}</p>
+                      {qa.explanation && <p className="text-slate-500 text-xs mt-1 italic">{qa.explanation}</p>}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {(result.incorrect_answers || []).map((qa) => (
+                <div key={`i-${qa.question_id}`} className="mb-3 p-4 rounded-2xl bg-rose-50 border-2 border-rose-100">
+                  <div className="flex items-start gap-3">
+                    <XCircle size={20} className="text-rose-600 mt-0.5 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold text-slate-800 text-sm">{qa.question}</p>
+                      <p className="text-rose-700 text-sm mt-1"><span className="font-bold">Your answer:</span> {qa.your_answer}</p>
+                      <p className="text-emerald-700 text-sm"><span className="font-bold">Correct answer:</span> {qa.correct_answer}</p>
+                      {qa.explanation && <p className="text-slate-500 text-xs mt-1 italic">{qa.explanation}</p>}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
           <div className="flex flex-col gap-4">
             {passed ? (
               <button 
