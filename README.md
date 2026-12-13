@@ -47,6 +47,8 @@ current picture of state.
 
 ---
 
+**Day 121 fixes shipped:** the retry on network errors (`ec32e58`), the `_check_answer` terminal-punctuation/whitespace normalization for JUMBLE/COMPLETION (`e626cfd`), the `handleApiError` no-response message broadening (`cdc7c1b`, Task B), the per-question review card on the test result (`1041ec2`), the `COMPLETED` label alignment to "Completed" (`12620d9`, Task D), and the CSS `@import` fix (`70b2bd3`).
+
 ## Repository layout
 teachmewrite/
 backend/ Django + DRF (auth, curriculum, progress)
