@@ -1,6 +1,6 @@
 # TeachMeWrite -- System Architecture Map
 
-**Last updated:** Day 121 (2026-12-13)
+**Last updated:** Day 122 (2026-12-14)
 **Scope:** Current state of the running system. What exists, how it connects,
 what is wired vs. built-not-wired.
 
@@ -439,7 +439,16 @@ connected, not "mostly done."
   state ("Connection dropped, retrying...") would be honest about what the client is
   doing. Day 122 fix; the message itself (`cdc7c1b`) already names the layer honestly.
 
-- **Open (Day 121):** look and feel -- the pages work and the flow is proven, but the user's judgment on Day 121 close was that they are not refined (typography, spacing, visual hierarchy, mobile layout). Day 122 first item -- a design pass, not a bug. The CSS `@import` bug (`70b2bd3`) was a separate issue and is fixed; the CSS asset serves with `text/css` and build stderr is clean.
+- **Closed (Day 122, partially):** the look-and-feel pass over the login page and
+  the practice page is done. 24 buttons across 14 files turned from white-on-saturated
+  to dark-on-light (`0d42500`, `a36e1a3`, `778ed0a`, `8b3737e`, `068a4c4`);
+  `antialiased` font-smoothing removed from `body`/`code` (`55cef87`) restoring
+  Windows ClearType; non-button text layer scanned (387 `text-*` occurrences, no
+  pale-on-light bugs; soft-grey meta-text is the intended aesthetic, user-confirmed).
+  The dashboard was already "perfect" and was not touched. Page-by-page continues
+  in Day 123+ for other pages (essays, studio, certificates, profile, teacher
+  dashboard, mastery report) whose buttons were swept but whose **layouts** were
+  not reviewed. See `book/day_122.md` section 1.
 - **Closed (Day 121):** `cdc7c1b` broadened the no-response message to "The request did
   not reach the server -- check the devtools console for a network error (CORS, QUIC, or
   connection refused)." and appended " Retried 3 times." when the retry exhausted. Day
@@ -469,6 +478,7 @@ connected, not "mostly done."
   `handleApiError`'s "CORS error" message confirmed misleading (the CORS preflight
   returns 200 with correct headers). | `book/day_120.md` section 1 |
 | 121 | Adaptive E2E closed on evidence: `Punctuation Basics` `status=COMPLETED`, `test_last_score=100%`, `StudentProgress is_completed=True`, unit 4 `NOT_STARTED`. Retry (`ec32e58`) absorbs the QUIC drop on the test POST; `_check_answer` (`e626cfd`) normalizes JUMBLE/COMPLETION; review card (`1041ec2`) renders correct/incorrect with explanations; Task B (`cdc7c1b`) fixes the misleading message; Task D (`12620d9`) aligns COMPLETED to "Completed"; CSS `@import` bug fixed (`70b2bd3`) and build stderr now clean. | `book/day_121.md` section 1 |
+| 122 | Look-and-feel pass: 24 buttons in 14 files white-on-saturated -> dark-on-light (`0d42500`, `a36e1a3`, `778ed0a`, `8b3737e`, `068a4c4`); `antialiased` font-smoothing removed from `body`/`code` (`55cef87`), Windows ClearType restored; non-button text scanned (387 text-* occurrences, no pale-on-light bugs; soft-grey meta-text is intended); the "retrying" UX probed and deferred (retry is silent during backoff; terminal message after 3 attempts). | `book/day_122.md` section 1 |
 
 **The pattern:** each day proves one layer more than the last. Day 105's
 "E2E" was Pillars 1+2. Day 107's "E2E" was Pillars 1+2+3, locally. Day
