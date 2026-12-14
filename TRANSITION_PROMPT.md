@@ -1,6 +1,6 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 121 close (2026-12-13)
+**Last updated:** Day 122 close (2026-12-14)
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
 
@@ -41,7 +41,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
 
 ---
 
-## Current state (Day 121 close)
+## Current state (Day 122 close)
 
 - **Pillar 1 (Auth):** WORKING. Django JWT; Navbar shows actual unlocked tier.
 - **Pillar 2 (AI Feedback):** WORKING. /studio -> Cloud Run -> Claude -> render.
@@ -55,6 +55,8 @@ and stable (Django); the other is still a quick tunnel (Vite).
 - **"My Essays" UI:** SHIPPED Day 109. /essays route, Navbar link, paginated.
 - **Question bank:** 44 active questions (Day 120 `f3dcf67`), per-unit 9 / 9 / 10 / 8 / 8; every lesson unit has 8 or more, so an 8-question test at an 80% threshold has a mastery margin (one wrong passes at 87.5, two wrong fails at 75).
 - **Adaptive E2E proven end-to-end (Day 121).** `Punctuation Basics` reached `status=COMPLETED` on a 100% test with `StudentProgress is_completed=True`; unit 4 unlocked to `NOT_STARTED`. The test-submit POST drops at the QUIC layer intermittently; the retry in `api.js` (`ec32e58`, 3 attempts, 400/1200ms) absorbs the drop, and `_check_answer` (`e626cfd`) normalizes terminal punctuation/whitespace for JUMBLE/COMPLETION so human answers grade correctly.
+- **Look-and-feel pass (Day 122).** 24 buttons in 14 files turned from white-on-saturated to dark-on-light (`0d42500`, `a36e1a3`, `778ed0a`, `8b3737e`, `068a4c4`); `antialiased` font-smoothing removed from `body`/`code` (`55cef87`) restoring Windows ClearType; non-button text scanned (387 `text-*` occurrences, no pale-on-light bugs; soft-grey meta-text is the intended aesthetic, user-confirmed). The "retrying" UX was probed and deferred (the retry is silent during backoff; a terminal message appears only after 3 attempts).
+- **Day 122 commits on `origin/main`:** `0d42500`, `a36e1a3`, `55cef87`, `778ed0a`, `8b3737e`, `068a4c4`.
 - **Day 121 commits on `origin/main`:** `ec32e58` (retry), `cdc7c1b` (Task B message), `e626cfd` (`_check_answer`), `1041ec2` (review card), `12620d9` (Task D label), `70b2bd3` (CSS `@import` fix).
 - **Live Cloud Run:** `1d9a2e1` (Day 113) — revision `teachmewrite-ai-00103-ruz`
   at 100% traffic. Gate 20/20, run `45877905216`. `83e25e0` shipped Days
@@ -85,16 +87,17 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 122 opening task
+## Day 123 opening task
 
-**Primary: look-and-feel pass over the practice, test, review, unit browser, and lesson-teaching views.** The pages work; the E2E is proven. They are not refined: typography, spacing, visual hierarchy, and mobile layout are the user's judgment from Day 121 close. This is a design pass, not the CSS bug from Day 121 (the malformed `@import` is fixed and the asset is served correctly). See `book/day_121.md` section 4, Entry 5.
+**Primary: whatever the user finds unrefined next — page by page.** The look-and-feel pass on Day 122 covered the login page, the practice page, and the app-wide button inventory. The dashboard was already "perfect" and was not touched. Other pages (essays, studio, certificates, profile, teacher dashboard, mastery report) had their buttons swept but their **layouts** were not reviewed. If the user finds them unrefined, the approach is one page per turn: observe, probe, fix.
 
 1. **Bootstrap.** Cell 1, Cell 0.6, Cell 0.6b, Cell 0.7-full, `CELL S` (session snapshot before each browser turn).
-2. **Look-and-feel pass** over: `/practice/3` (question card, answer inputs, submit button), `/test/3` (same, plus the review card), `/learn` (unit cards, badges), `/learn/lesson/3` (teaching content, start buttons). One page per turn, observe, adjust, re-observe.
-3. **"Retrying" UX** -- during the retry backoff (400ms/1200ms), the user currently sees `handleApiError`'s error message even though a retry is in flight. Add a "retrying..." state so the message is honest about what the client is doing.
-4. **Client-side idempotency for the adaptive POSTs (candidate)** -- a request id header the backend can use to dedupe `test_attempts`/`practice_attempts`. The retry currently double-increments when only the response is lost. Day 123+ candidate, not urgent.
-5. **`RULES.md` build-stderr rule (candidate)** -- if the Day 122 close earns it: "a build that exits 0 with stderr warnings is checked, not ignored." The Day 121 CSS bug was a warning visible for a day.
+2. **Page-by-page look-and-feel** as the user directs — start with whichever page they find unrefined. For each page: open it, observe, probe the component with `repr()` to see the exact class strings, fix, build, commit, push, serve-restart, re-observe.
+3. **"Retrying" UX (polish, not a bug).** The Day 121 retry (`ec32e58`) is silent during the 400ms/1200ms backoff; the terminal message appears only after 3 attempts exhaust. If the ~2s processing window (button shows "Processing..." while retrying) is perceived as a hang after the current fix is in the bundle, the fix is a transient "retrying..." banner via a small event emitter in `api.js` + a shared listener — not 18 component edits. Day 123+ candidate, not urgent.
+4. **Scanner improvement (Day 123+ candidate).** The non-button text scan's same-line `bg-*` heuristic produced 18 false positives (all white-on-gradient hero cards, where the bg is on the parent div). A future scan should walk ancestors for `bg-*` before flagging.
+5. **`RULES.md` build-stderr rule (candidate).** The Day 121 CSS `@import` bug had produced build stderr warnings for a day that were ignored because the build exited 0. If the Day 122 close earns it: "a build that exits 0 with stderr warnings is checked, not ignored."
 
+---
 ---
 ---
 ---
