@@ -161,7 +161,7 @@ const Profile = () => {
               <h3 className="text-xl font-semibold">Personal Information</h3>
               <button
                 onClick={() => setIsEditing(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="px-4 py-2 bg-blue-100 text-blue-900 rounded-lg hover:bg-blue-200 transition-colors"
               >
                 Edit Profile
               </button>
@@ -261,7 +261,7 @@ const Profile = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400"
+                className="px-4 py-2 bg-green-100 text-green-900 rounded-lg hover:bg-green-200 disabled:bg-slate-200 disabled:text-slate-500"
               >
                 {saving ? 'Saving...' : 'Save Changes'}
               </button>

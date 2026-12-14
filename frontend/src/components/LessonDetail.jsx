@@ -48,7 +48,7 @@ const LessonDetail = () => {
     return (
       <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
         <p>{error || 'Lesson not found'}</p>
-        <button onClick={() => navigate('/lessons')} className="mt-2 bg-red-500 text-white px-4 py-2 rounded">
+        <button onClick={() => navigate('/lessons')} className="mt-2 bg-red-100 text-red-900 px-4 py-2 rounded hover:bg-red-200">
           Back to Lessons
         </button>
       </div>
@@ -91,7 +91,7 @@ const LessonDetail = () => {
           </button>
           <button
             onClick={handleStartPractice}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="px-6 py-2 bg-blue-100 text-blue-900 rounded-lg hover:bg-blue-200 transition-colors"
           >
             Start Writing Practice
           </button>

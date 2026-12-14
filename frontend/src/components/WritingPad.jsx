@@ -104,7 +104,7 @@ useEffect(() => {
     return (
       <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
         <p>{error}</p>
-        <button onClick={() => navigate('/lessons')} className="mt-2 bg-red-500 text-white px-4 py-2 rounded">
+        <button onClick={() => navigate('/lessons')} className="mt-2 bg-red-100 text-red-900 px-4 py-2 rounded hover:bg-red-200">
           Back to Lessons
         </button>
       </div>
@@ -180,7 +180,7 @@ useEffect(() => {
           <button
             onClick={handleSubmit}
             disabled={submitting || !content.trim()}
-            className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+            className="flex-1 bg-blue-100 text-blue-900 py-2 px-4 rounded-lg hover:bg-blue-200 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed transition-colors"
           >
             {submitting ? 'Submitting...' : `Submit ${practiceType === 'test' ? 'Test' : 'Practice'}`}
           </button>
@@ -188,7 +188,7 @@ useEffect(() => {
           <button
             onClick={handleAIAnalysis}
             disabled={analyzing || !content.trim()}
-            className="flex-1 bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+            className="flex-1 bg-purple-100 text-purple-900 py-2 px-4 rounded-lg hover:bg-purple-200 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed transition-colors"
           >
             {analyzing ? 'Analyzing...' : 'AI Analysis'}
           </button>

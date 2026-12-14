@@ -54,7 +54,7 @@ const CertificateVerify = () => {
           <button
             onClick={handleVerify}
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 transition-colors"
+            className="w-full bg-blue-100 text-blue-900 py-2 px-4 rounded-lg hover:bg-blue-200 disabled:bg-slate-200 disabled:text-slate-500 transition-colors"
           >
             {loading ? 'Verifying...' : 'Verify Certificate'}
           </button>

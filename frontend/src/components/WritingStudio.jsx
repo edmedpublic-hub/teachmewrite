@@ -58,7 +58,7 @@ const WritingStudio = () => {
           <button
             type="submit"
             disabled={loading || !text.trim()}
-            className="w-full md:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+            className="w-full md:w-auto px-6 py-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
             {loading ? 'Analyzing...' : 'Get Feedback'}

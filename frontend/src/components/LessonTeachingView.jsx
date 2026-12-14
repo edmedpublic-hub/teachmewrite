@@ -159,8 +159,8 @@ const LessonTeachingView = () => {
   onClick={() => navigate(lessonUnit.status === 'TEST' ? `/test/${lessonUnit.id}` : `/practice/${lessonUnit.id}`)}
   className={`w-full py-5 rounded-2xl font-black text-xl transition-all shadow-2xl flex items-center justify-center gap-3 active:scale-[0.97] ${
     lessonUnit.status === 'TEST' 
-      ? 'bg-violet-600 text-white hover:bg-violet-700 shadow-violet-200' 
-      : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-200'
+      ? 'bg-violet-100 text-violet-900 hover:bg-violet-200 shadow-violet-100' 
+      : 'bg-indigo-100 text-indigo-900 hover:bg-indigo-200 shadow-indigo-100'
   }`}
 >
   {lessonUnit.status === 'TEST' ? (

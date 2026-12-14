@@ -270,7 +270,7 @@ const TestResultCard = ({ result, unitId, onRetry }) => {
             {passed ? (
               <button 
                 onClick={() => navigate('/learn')}
-                className="w-full py-5 bg-emerald-600 text-white rounded-2xl font-black text-xl hover:bg-emerald-700 shadow-xl shadow-emerald-100 transition-all flex items-center justify-center gap-3"
+                className="w-full py-5 bg-emerald-100 text-emerald-900 rounded-2xl font-black text-xl hover:bg-emerald-200 shadow-xl shadow-emerald-100 transition-all flex items-center justify-center gap-3"
               >
                 Proceed to Next Lesson <CheckCircle size={24} />
               </button>
@@ -278,7 +278,7 @@ const TestResultCard = ({ result, unitId, onRetry }) => {
               <>
                 <button 
                   onClick={() => { onRetry(); window.scrollTo(0,0); }}
-                  className="w-full py-5 bg-amber-600 text-white rounded-2xl font-black text-xl hover:bg-amber-700 shadow-xl shadow-amber-100 transition-all flex items-center justify-center gap-3"
+                  className="w-full py-5 bg-amber-100 text-amber-900 rounded-2xl font-black text-xl hover:bg-amber-200 shadow-xl shadow-amber-100 transition-all flex items-center justify-center gap-3"
                 >
                   Retake Assessment <RotateCcw size={24} />
                 </button>

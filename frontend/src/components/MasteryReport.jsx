@@ -63,7 +63,7 @@ const MasteryReport = () => {
         <span className="block sm:inline">{error}</span>
         <button 
           onClick={fetchReport}
-          className="mt-2 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+          className="mt-2 bg-red-100 text-red-900 px-4 py-2 rounded hover:bg-red-200"
         >
           Retry
         </button>
@@ -164,14 +164,14 @@ const MasteryReport = () => {
               <button
                 onClick={() => handleDownload('pdf')}
                 disabled={downloading}
-                className="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 disabled:bg-gray-400 transition-colors"
+                className="flex-1 bg-red-100 text-red-900 py-2 px-4 rounded-lg hover:bg-red-200 disabled:bg-slate-200 disabled:text-slate-500 transition-colors"
               >
                 {downloading ? 'Downloading...' : 'Download as PDF'}
               </button>
               <button
                 onClick={() => handleDownload('csv')}
                 disabled={downloading}
-                className="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 disabled:bg-gray-400 transition-colors"
+                className="flex-1 bg-green-100 text-green-900 py-2 px-4 rounded-lg hover:bg-green-200 disabled:bg-slate-200 disabled:text-slate-500 transition-colors"
               >
                 {downloading ? 'Downloading...' : 'Download as CSV'}
               </button>

@@ -75,7 +75,7 @@ const LessonList = () => {
         <span className="block sm:inline">{error}</span>
         <button 
           onClick={fetchLessonsAndProgress}
-          className="mt-2 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+          className="mt-2 bg-red-100 text-red-900 px-4 py-2 rounded hover:bg-red-200"
         >
           Retry
         </button>
