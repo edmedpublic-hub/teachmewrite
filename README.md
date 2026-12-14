@@ -11,9 +11,18 @@ journey daily, prepare for an AI Engineering role.
 
 ---
 
-- **Look and feel (open).** The pages work and the flow is proven; the user's judgment on Day 121 close was that they are not refined (typography, spacing, visual hierarchy, mobile layout). Day 122 first item -- a design pass, not a bug. The CSS `@import` bug (`70b2bd3`) was a separate issue and is fixed: the asset is served with `text/css` and the build stderr is clean.
+- **Look and feel (partially done, page-by-page continues).** Day 122 swept 24
+  buttons in 14 files from white-on-saturated to dark-on-light, removed the
+  `antialiased` font-smoothing from `index.css` (restoring Windows ClearType),
+  and scanned the non-button text layer (387 `text-*` occurrences, no
+  pale-on-light bugs; soft-grey meta-text is the intended aesthetic). The login
+  page and practice page are done; the dashboard was already "perfect" and was
+  not touched. Other pages (essays, studio, certificates, profile, teacher
+  dashboard, mastery report) had their buttons swept but their **layouts** were
+  not reviewed -- Day 123+ page-by-page as the user directs. See
+  `book/day_122.md` section 1.
 
-## Status (as of Day 121, 2026-12-13)
+## Status (as of Day 122, 2026-12-14)
 
 **Question bank:** 44 active questions across 5 lesson units, per-unit 9 / 9 / 10 / 8 / 8 (Day 120 `f3dcf67`). Every lesson unit has 8 or more, so an 8-question test at the 80% threshold has a mastery margin: one wrong answer passes at 87.5, two wrong fail at 75.
 
@@ -48,6 +57,8 @@ current picture of state.
 ---
 
 **Day 121 fixes shipped:** the retry on network errors (`ec32e58`), the `_check_answer` terminal-punctuation/whitespace normalization for JUMBLE/COMPLETION (`e626cfd`), the `handleApiError` no-response message broadening (`cdc7c1b`, Task B), the per-question review card on the test result (`1041ec2`), the `COMPLETED` label alignment to "Completed" (`12620d9`, Task D), and the CSS `@import` fix (`70b2bd3`).
+
+**Look-and-feel pass (Day 122):** 24 buttons in 14 files turned from white-on-saturated to dark-on-light (`0d42500`, `a36e1a3`, `778ed0a`, `8b3737e`, `068a4c4`); `antialiased` font-smoothing removed from `body`/`code` (`55cef87`); non-button text scanned and confirmed fine.
 
 ## Repository layout
 teachmewrite/
@@ -159,7 +170,7 @@ pending, and why.
 
 ---
 
-## Known issues (open as of Day 121)
+## Known issues (open as of Day 122)
 
 - **Test-submit POST still drops at the QUIC layer intermittently, but the retry absorbs it.
   (open, mitigated).** `ec32e58` added a 3-attempt retry with 400ms/1200ms backoff around
