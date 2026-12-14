@@ -19,7 +19,7 @@ journey daily, prepare for an AI Engineering role.
   page and practice page are done; the dashboard was already "perfect" and was
   not touched. Other pages (essays, studio, certificates, profile, teacher
   dashboard, mastery report) had their buttons swept but their **layouts** were
-  not reviewed -- Day 123+ page-by-page as the user directs. See
+  not reviewed -- Day 123+ page-by-page as the user directs. The "retrying" UX was probed -- the Day 121 retry is silent during the backoff, and the terminal message appears only after 3 attempts exhaust -- and deferred to Day 123+ as a polish item (a transient "retrying..." banner via a small event emitter in api.js + a shared listener, not 18 component edits). See
   `book/day_122.md` section 1.
 
 ## Status (as of Day 122, 2026-12-14)
