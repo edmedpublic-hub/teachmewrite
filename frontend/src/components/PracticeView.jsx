@@ -203,7 +203,7 @@ const PracticeView = () => {
                 <button
                   onClick={checkAnswer}
                   disabled={!gameState.currentAnswer}
-                  className="w-full md:w-auto px-10 py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 disabled:bg-slate-300 transition-all shadow-lg shadow-indigo-200 flex items-center justify-center gap-2"
+                  className="w-full md:w-auto px-10 py-4 bg-indigo-100 text-indigo-900 rounded-xl font-bold hover:bg-indigo-200 disabled:bg-slate-200 disabled:text-slate-500 transition-all shadow-lg shadow-indigo-100 flex items-center justify-center gap-2"
                 >
                   Check Answer <ChevronRight size={18} />
                 </button>
@@ -212,14 +212,14 @@ const PracticeView = () => {
                   {!isLastQuestion ? (
                     <button
                       onClick={handleNext}
-                      className="flex-1 px-10 py-4 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-2"
+                      className="flex-1 px-10 py-4 bg-emerald-100 text-emerald-900 rounded-xl font-bold hover:bg-emerald-200 transition-all flex items-center justify-center gap-2"
                     >
                       Next Question <ChevronRight size={18} />
                     </button>
                   ) : (
                     <button
                       onClick={finishSession}
-                      className="flex-1 px-10 py-4 bg-violet-600 text-white rounded-xl font-bold hover:bg-violet-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-100"
+                      className="flex-1 px-10 py-4 bg-violet-100 text-violet-900 rounded-xl font-bold hover:bg-violet-200 transition-all flex items-center justify-center gap-2 shadow-lg shadow-violet-100"
                     >
                       Finish Practice <Send size={18} />
                     </button>
@@ -356,7 +356,7 @@ const ResultCard = ({ result, unitId }) => {
           {result.can_take_test ? (
             <button 
               onClick={() => navigate(`/test/${unitId}`)}
-              className="px-10 py-4 bg-emerald-600 text-white rounded-2xl font-bold shadow-lg shadow-emerald-100 hover:scale-105 transition-transform"
+              className="px-10 py-4 bg-emerald-100 text-emerald-900 rounded-2xl font-bold shadow-lg shadow-emerald-100 hover:scale-105 transition-transform"
             >
               Take Mastery Test →
             </button>
