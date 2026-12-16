@@ -361,7 +361,7 @@ const ResultCard = ({ result, unitId }) => {
             {(result.correct_answers || []).map((qa) => (
               <div key={`c-${qa.question_id}`} className="mb-3 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-100">
                 <div className="flex items-start gap-3">
-                  <CheckCircle size={20} className="text-emerald-600 mt-0.5 shrink-0" />
+                  <CheckCircle2 size={20} className="text-emerald-600 mt-0.5 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-slate-800 text-sm">{qa.question}</p>
                     <p className="text-emerald-700 text-sm mt-1"><span className="font-bold">Your answer:</span> {qa.your_answer}</p>
