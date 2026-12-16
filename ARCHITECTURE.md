@@ -1,6 +1,6 @@
 # TeachMeWrite -- System Architecture Map
 
-**Last updated:** Day 122 (2026-12-14)
+**Last updated:** Day 123 (2026-12-17)
 **Scope:** Current state of the running system. What exists, how it connects,
 what is wired vs. built-not-wired.
 
@@ -449,6 +449,26 @@ connected, not "mostly done."
   in Day 123+ for other pages (essays, studio, certificates, profile, teacher
   dashboard, mastery report) whose buttons were swept but whose **layouts** were
   not reviewed. See `book/day_122.md` section 1.
+
+- **Closed (Day 123):** the adaptive engine now actually adapts (`7b80553`).
+  `evaluate_practice` accumulates weak_concepts across passes and removes tags
+  answered correctly in the pass; `evaluate_test`'s failed-test branch no longer
+  wipes weak_concepts -- it adds the failed test's wrong-answer tags (the failed
+  test is the review map); `get_practice_questions` makes weak questions eligible
+  even after being answered; `get_test_questions` includes up to half from weak-tag
+  questions. 19/19 tests green. Universal per-question review on the practice result
+  card (`239cbe4`, `1c9661c`), same green/rose rows as `TestResultCard`.
+  The Day 160 outcome statement was re-evaluated: not met (only the BASIC tier has
+  curriculum; three tiers empty; teacher/parent personas built-not-wired;
+  recommendation engine, tier-aware AI feedback, production infra, user testing not
+  started). **Decision: extend to Day 180**, outcome unchanged. The revised
+  sequence is in `TRANSITION_PROMPT.md`'s Roadmap section.
+
+- **Open (Day 123):** per-concept mastery model + spaced repetition (Day 124 --
+  the natural next step of the engine work); the tier ladder content (Intermediate,
+  Advanced, Professional -- Days 125-130); the retrying-UX polish; the
+  `TRANSITION_PROMPT.md` mojibake cleanup (two lines with `\u00e2\u20ac\u201d`
+  where an em-dash should be).
 - **Closed (Day 121):** `cdc7c1b` broadened the no-response message to "The request did
   not reach the server -- check the devtools console for a network error (CORS, QUIC, or
   connection refused)." and appended " Retried 3 times." when the retry exhausted. Day
@@ -479,6 +499,7 @@ connected, not "mostly done."
   returns 200 with correct headers). | `book/day_120.md` section 1 |
 | 121 | Adaptive E2E closed on evidence: `Punctuation Basics` `status=COMPLETED`, `test_last_score=100%`, `StudentProgress is_completed=True`, unit 4 `NOT_STARTED`. Retry (`ec32e58`) absorbs the QUIC drop on the test POST; `_check_answer` (`e626cfd`) normalizes JUMBLE/COMPLETION; review card (`1041ec2`) renders correct/incorrect with explanations; Task B (`cdc7c1b`) fixes the misleading message; Task D (`12620d9`) aligns COMPLETED to "Completed"; CSS `@import` bug fixed (`70b2bd3`) and build stderr now clean. | `book/day_121.md` section 1 |
 | 122 | Look-and-feel pass: 24 buttons in 14 files white-on-saturated -> dark-on-light (`0d42500`, `a36e1a3`, `778ed0a`, `8b3737e`, `068a4c4`); `antialiased` font-smoothing removed from `body`/`code` (`55cef87`), Windows ClearType restored; non-button text scanned (387 text-* occurrences, no pale-on-light bugs; soft-grey meta-text is intended); the "retrying" UX probed and deferred (retry is silent during backoff; terminal message after 3 attempts). | `book/day_122.md` section 1 |
+| 123 | Adaptive engine fixed (`7b80553`): weak_concepts preserved/accumulated across a failed test, weak questions eligible in practice, test includes up to half from weak tags; 19/19 tests green. Universal per-question review on the practice result card (`239cbe4`, `1c9661c`). Re-evaluation: Day 160 outcome not met, extend to Day 180 (outcome unchanged; revised sequence in TRANSITION_PROMPT Roadmap). | `book/day_123.md` section 1 |
 
 **The pattern:** each day proves one layer more than the last. Day 105's
 "E2E" was Pillars 1+2. Day 107's "E2E" was Pillars 1+2+3, locally. Day
