@@ -22,7 +22,17 @@ journey daily, prepare for an AI Engineering role.
   not reviewed -- Day 123+ page-by-page as the user directs. The "retrying" UX was probed -- the Day 121 retry is silent during the backoff, and the terminal message appears only after 3 attempts exhaust -- and deferred to Day 123+ as a polish item (a transient "retrying..." banner via a small event emitter in api.js + a shared listener, not 18 component edits). See
   `book/day_122.md` section 1.
 
-## Status (as of Day 122, 2026-12-14)
+- **Tier ladder content (open).** Only the BASIC tier has curriculum (5 units, 44 questions). Intermediate, Advanced, and Professional tiers are empty. Days 125-130 of the revised plan: lessons + 8+ questions per unit, same pattern as BASIC.
+
+- **Per-concept mastery + spaced repetition (open, Day 124).** The Day 123 engine fix made weak_concepts real; the next step is a per-concept mastery score (per tag) and spaced-repetition scheduling so a weak concept reappears after an interval, not every pass.
+
+- **Personas, recommendation, tier-aware feedback, production infra, user testing (open, Days 131-155 of the revised plan).** TeacherDashboard and ParentDashboard built-not-wired; no recommendation engine; AI-service does not receive the tier; SQLite local, Secret Manager partial, no monitoring; no user testing started.
+
+- **The "retrying" UX (open, deferred).** The Day 121 retry is silent during the 400ms/1200ms backoff; the terminal message appears only after 3 attempts exhaust. A transient "retrying..." banner is a polish item.
+
+- **TRANSITION_PROMPT.md mojibake (open).** Two lines (the Live Cloud Run line and the Day 123 task line) contain `â€”` where an em-dash (`—`) should be -- a UTF-8 double-encoding artifact. A small Day 124 cleanup: find the `â€”` occurrences, replace with `—`, one commit.
+
+## Status (as of Day 123, 2026-12-17)
 
 **Question bank:** 44 active questions across 5 lesson units, per-unit 9 / 9 / 10 / 8 / 8 (Day 120 `f3dcf67`). Every lesson unit has 8 or more, so an 8-question test at the 80% threshold has a mastery margin: one wrong answer passes at 87.5, two wrong fail at 75.
 
@@ -57,6 +67,10 @@ current picture of state.
 ---
 
 **Day 121 fixes shipped:** the retry on network errors (`ec32e58`), the `_check_answer` terminal-punctuation/whitespace normalization for JUMBLE/COMPLETION (`e626cfd`), the `handleApiError` no-response message broadening (`cdc7c1b`, Task B), the per-question review card on the test result (`1041ec2`), the `COMPLETED` label alignment to "Completed" (`12620d9`, Task D), and the CSS `@import` fix (`70b2bd3`).
+
+**Adaptive engine fixed + universal review (Day 123):** the engine now preserves and accumulates weak_concepts across a failed test, makes weak questions eligible in practice, and includes up to half from weak-tag questions in the test (`7b80553`, 19/19 tests green); the per-question review renders on the practice result card as well as the test result card (`239cbe4`, `1c9661c`).
+
+**Re-evaluation (Day 123): Day 160 -> Day 180.** The outcome statement is unchanged; the date moves. Only the BASIC tier has curriculum; three tiers are empty; the teacher/parent personas are built-not-wired; the recommendation engine, tier-aware AI feedback, production infra, and user testing are not started. The revised sequence is in `TRANSITION_PROMPT.md`'s Roadmap section.
 
 **Look-and-feel pass (Day 122):** 24 buttons in 14 files turned from white-on-saturated to dark-on-light (`0d42500`, `a36e1a3`, `778ed0a`, `8b3737e`, `068a4c4`); `antialiased` font-smoothing removed from `body`/`code` (`55cef87`); non-button text scanned and confirmed fine.
 
@@ -170,7 +184,7 @@ pending, and why.
 
 ---
 
-## Known issues (open as of Day 122)
+## Known issues (open as of Day 123)
 
 - **Test-submit POST still drops at the QUIC layer intermittently, but the retry absorbs it.
   (open, mitigated).** `ec32e58` added a 3-attempt retry with 400ms/1200ms backoff around
