@@ -46,12 +46,11 @@ class AdaptiveLearningEngine:
         new_questions = []
         
         for q in all_questions:
-            if q.id in answered_questions:
-                continue
             q_tags = q.tags if isinstance(q.tags, list) else []
-            if weak_concepts and any(tag in weak_concepts for tag in q_tags):
+            is_weak = bool(weak_concepts) and any(tag in weak_concepts for tag in q_tags)
+            if is_weak:
                 weak_questions.append(q)
-            else:
+            elif q.id not in answered_questions:
                 new_questions.append(q)
         
         # Select questions
@@ -125,9 +124,20 @@ class AdaptiveLearningEngine:
             score_percentage
         )
         
-        if weak_concepts:
-            weak_counter = Counter(weak_concepts)
-            self.progress.weak_concepts = [tag for tag, count in weak_counter.items() if count >= 2]
+        # Accumulate weak concepts across passes: keep the previous weak set,
+        # add the tags from this pass's wrong answers, and remove any tag that
+        # was answered *correctly* in this pass (a lucky correct answer does
+        # not clear a concept that was weak before -- but a correct answer
+        # does drop it from weak, which is the 'answered right once' rule).
+        prev_weak = set(self.progress.weak_concepts or [])
+        wrong_tags = set(weak_concepts)
+        correct_tags = set()
+        for entry in correct_answers:
+            q = self.QuestionBank.objects.filter(id=entry['question_id']).first()
+            if q and isinstance(q.tags, list):
+                correct_tags.update(q.tags)
+        combined = (prev_weak | wrong_tags) - correct_tags
+        self.progress.weak_concepts = sorted(combined)
         
         answered_ids = [int(qid) for qid in answers.keys()]
         current_answered = set(self.progress.questions_answered or [])
@@ -171,6 +181,21 @@ class AdaptiveLearningEngine:
         
         if not all_questions:
             return []
+        
+        # Include up to half the test from the student's weak-concept questions,
+        # so the test checks what they struggled with, not a random sample.
+        weak_concepts = self.progress.weak_concepts or []
+        if weak_concepts:
+            weak_pool = [q for q in all_questions
+                         if isinstance(q.tags, list)
+                         and any(t in weak_concepts for t in q.tags)]
+            other_pool = [q for q in all_questions if q not in weak_pool]
+            random.shuffle(weak_pool)
+            random.shuffle(other_pool)
+            weak_take = min(len(weak_pool), num_questions // 2)
+            selected = weak_pool[:weak_take] + other_pool[:num_questions - weak_take]
+            random.shuffle(selected)
+            return selected[:num_questions]
         
         random.shuffle(all_questions)
         return all_questions[:num_questions]
@@ -236,7 +261,16 @@ class AdaptiveLearningEngine:
         else:
             self.progress.status = 'TEACHING'
             self.progress.practice_attempts = 0
-            self.progress.weak_concepts = []
+            # Do NOT wipe weak_concepts on a failed test -- the failed test's
+            # wrong answers are the review map. Add their tags to weak_concepts
+            # so the next practice pass is targeted at what the student missed.
+            prev_weak = set(self.progress.weak_concepts or [])
+            failed_tags = set()
+            for entry in incorrect_answers:
+                q = self.QuestionBank.objects.filter(id=entry['question_id']).first()
+                if q and isinstance(q.tags, list):
+                    failed_tags.update(q.tags)
+            self.progress.weak_concepts = sorted(prev_weak | failed_tags)
             next_unlocked = False
         
         self.progress.save()

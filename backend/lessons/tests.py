@@ -8,8 +8,9 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 from .models import (
     Lesson, Tier, Profile, UserProfile, StudentProgress, 
-    TierProgress, Institute, Class
+    TierProgress, Institute, Class, Unit, LessonUnit, QuestionBank
 )
+from .learning_engine import AdaptiveLearningEngine
 
 
 class LessonModelTest(TestCase):
@@ -312,4 +313,82 @@ class TierProgressUnlockTests(TestCase):
         inter = TierProgress.objects.get(user=self.user, tier=Tier.INTERMEDIATE.value)
         self.assertFalse(basic.is_completed)
         self.assertFalse(inter.is_unlocked)
+
+
+class AdaptiveEngineWeakConceptTests(TestCase):
+    """Day 123: weak_concepts preservation, weak-question eligibility, test includes weak."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from lessons.models import Unit, LessonUnit, QuestionBank
+        from lessons.learning_engine import AdaptiveLearningEngine
+        User = get_user_model()
+        self.user = User.objects.create_user(username="wt_user", password="x")
+        self.unit = Unit.objects.create(title="WT Unit", tier="BASIC", order=1)
+        self.lesson = Lesson.objects.create(
+            title="WT Lesson", tier="BASIC", order=1, is_published=True,
+            content="<p>x</p>",
+        )
+        self.lu = LessonUnit.objects.create(
+            unit=self.unit, lesson=self.lesson, order=1,
+            test_pass_threshold=80, practice_pass_threshold=70,
+            max_practice_attempts=5,
+        )
+        self.q_weak_1 = QuestionBank.objects.create(
+            lesson_unit=self.lu, question_type="MCQ",
+            question_text="WT q weak 1", correct_answer="a",
+            options=["a", "b"], tags=["grammar"], explanation="e1", is_active=True,
+        )
+        self.q_weak_2 = QuestionBank.objects.create(
+            lesson_unit=self.lu, question_type="MCQ",
+            question_text="WT q weak 2", correct_answer="a",
+            options=["a", "b"], tags=["grammar"], explanation="e2", is_active=True,
+        )
+        self.q_other = QuestionBank.objects.create(
+            lesson_unit=self.lu, question_type="MCQ",
+            question_text="WT q other", correct_answer="a",
+            options=["a", "b"], tags=["style"], explanation="e3", is_active=True,
+        )
+
+    def test_failed_test_preserves_and_accumulates_weak_concepts(self):
+        from lessons.models import StudentLessonProgress
+        prog = StudentLessonProgress.objects.create(
+            user=self.user, lesson_unit=self.lu, status="TEST",
+            weak_concepts=["grammar"],
+        )
+        engine = AdaptiveLearningEngine(prog)
+        answers = {str(self.q_other.id): "b"}
+        result = engine.evaluate_test(answers)
+        self.assertFalse(result["passed"])
+        self.assertIn("grammar", prog.weak_concepts)
+        self.assertIn("style", prog.weak_concepts)
+
+    def test_weak_question_is_eligible_even_if_answered_before(self):
+        from lessons.models import StudentLessonProgress
+        prog = StudentLessonProgress.objects.create(
+            user=self.user, lesson_unit=self.lu, status="TEST",
+            weak_concepts=["grammar"],
+            questions_answered=[self.q_weak_1.id, self.q_weak_2.id],
+        )
+        engine = AdaptiveLearningEngine(prog)
+        picked = engine.get_practice_questions(num_questions=2)
+        picked_ids = {q.id for q in picked}
+        self.assertTrue(
+            picked_ids & {self.q_weak_1.id, self.q_weak_2.id},
+            f"expected a weak-tag question, got {picked_ids}",
+        )
+
+    def test_test_questions_include_weak_when_present(self):
+        from lessons.models import StudentLessonProgress
+        prog = StudentLessonProgress.objects.create(
+            user=self.user, lesson_unit=self.lu, status="TEST",
+            weak_concepts=["grammar"],
+        )
+        engine = AdaptiveLearningEngine(prog)
+        picked = engine.get_test_questions(num_questions=2)
+        picked_ids = {q.id for q in picked}
+        self.assertTrue(
+            picked_ids & {self.q_weak_1.id, self.q_weak_2.id},
+            f"expected a weak-tag question in test, got {picked_ids}",
+        )
 
