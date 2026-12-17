@@ -392,3 +392,73 @@ class AdaptiveEngineWeakConceptTests(TestCase):
             f"expected a weak-tag question in test, got {picked_ids}",
         )
 
+
+class AdaptiveEngineConceptMasteryTests(TestCase):
+    """Day 124: per-concept mastery + spaced-repetition interval."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from lessons.models import Unit, Lesson, LessonUnit, QuestionBank
+        User = get_user_model()
+        self.user = User.objects.create_user(username="cm_user", password="x")
+        self.unit = Unit.objects.create(title="CM Unit", tier="BASIC", order=1)
+        self.lesson = Lesson.objects.create(
+            title="CM Lesson", tier="BASIC", order=1, is_published=True,
+            content="<p>x</p>",
+        )
+        self.lu = LessonUnit.objects.create(
+            unit=self.unit, lesson=self.lesson, order=1,
+            test_pass_threshold=80, practice_pass_threshold=70,
+            max_practice_attempts=5,
+        )
+        self.q1 = QuestionBank.objects.create(
+            lesson_unit=self.lu, question_type="MCQ",
+            question_text="CM q1", correct_answer="a",
+            options=["a", "b"], tags=["grammar"], explanation="e1", is_active=True,
+        )
+        self.q2 = QuestionBank.objects.create(
+            lesson_unit=self.lu, question_type="MCQ",
+            question_text="CM q2", correct_answer="a",
+            options=["a", "b"], tags=["grammar", "verb"], explanation="e2", is_active=True,
+        )
+
+    def test_wrong_answer_sets_interval_zero(self):
+        from lessons.models import StudentLessonProgress
+        prog = StudentLessonProgress.objects.create(
+            user=self.user, lesson_unit=self.lu, status="TEACHING",
+        )
+        engine = AdaptiveLearningEngine(prog)
+        answers = {str(self.q1.id): "b"}  # wrong
+        engine.evaluate_practice(answers)
+        prog.refresh_from_db()
+        cm = prog.concept_mastery
+        self.assertIn("grammar", cm)
+        self.assertEqual(cm["grammar"]["interval"], 0)
+        self.assertEqual(cm["grammar"]["total"], 1)
+        self.assertEqual(cm["grammar"]["correct"], 0)
+
+    def test_correct_answer_sets_interval_2(self):
+        from lessons.models import StudentLessonProgress
+        prog = StudentLessonProgress.objects.create(
+            user=self.user, lesson_unit=self.lu, status="TEACHING",
+        )
+        engine = AdaptiveLearningEngine(prog)
+        answers = {str(self.q1.id): "a"}  # correct
+        engine.evaluate_practice(answers)
+        prog.refresh_from_db()
+        cm = prog.concept_mastery
+        self.assertEqual(cm["grammar"]["interval"], 2)
+        self.assertEqual(cm["grammar"]["correct"], 1)
+        self.assertEqual(cm["grammar"]["total"], 1)
+
+    def test_due_tag_question_is_prioritized(self):
+        from lessons.models import StudentLessonProgress
+        prog = StudentLessonProgress.objects.create(
+            user=self.user, lesson_unit=self.lu, status="TEACHING",
+            concept_mastery={"grammar": {"correct": 0, "total": 1, "interval": 0, "last_seen": "2026-01-01T00:00:00"}},
+        )
+        engine = AdaptiveLearningEngine(prog)
+        picked = engine.get_practice_questions(num_questions=1)
+        self.assertEqual(len(picked), 1)
+        self.assertIn(picked[0].id, (self.q1.id, self.q2.id))  # both have grammar tag
+

@@ -47,7 +47,9 @@ class AdaptiveLearningEngine:
         
         for q in all_questions:
             q_tags = q.tags if isinstance(q.tags, list) else []
-            is_weak = bool(weak_concepts) and any(tag in weak_concepts for tag in q_tags)
+            due_tags = {t for t, m in (self.progress.concept_mastery or {}).items()
+                        if isinstance(m, dict) and m.get('interval', 0) == 0}
+            is_weak = bool(due_tags) and any(tag in due_tags for tag in q_tags)
             if is_weak:
                 weak_questions.append(q)
             elif q.id not in answered_questions:
@@ -138,6 +140,12 @@ class AdaptiveLearningEngine:
                 correct_tags.update(q.tags)
         combined = (prev_weak | wrong_tags) - correct_tags
         self.progress.weak_concepts = sorted(combined)
+
+        # Per-concept mastery (Day 124): update correct/total + spaced-repetition
+        # interval per tag. correct: interval = min(max(interval*2, 2), 16);
+        # wrong: interval = 0 (due next pass). The due tags are the
+        # spaced-repetition priority for the next sampling.
+        self._update_concept_mastery(correct_answers, incorrect_answers)
         
         answered_ids = [int(qid) for qid in answers.keys()]
         current_answered = set(self.progress.questions_answered or [])
@@ -192,6 +200,15 @@ class AdaptiveLearningEngine:
             other_pool = [q for q in all_questions if q not in weak_pool]
             random.shuffle(weak_pool)
             random.shuffle(other_pool)
+            due_tags = {t for t, m in (self.progress.concept_mastery or {}).items()
+                        if isinstance(m, dict) and m.get('interval', 0) == 0}
+            if due_tags:
+                weak_pool = [q for q in all_questions
+                             if isinstance(q.tags, list)
+                             and any(t in due_tags for t in q.tags)]
+            else:
+                weak_pool = []
+            other_pool = [q for q in all_questions if q not in weak_pool]
             weak_take = min(len(weak_pool), num_questions // 2)
             selected = weak_pool[:weak_take] + other_pool[:num_questions - weak_take]
             random.shuffle(selected)
@@ -271,6 +288,7 @@ class AdaptiveLearningEngine:
                 if q and isinstance(q.tags, list):
                     failed_tags.update(q.tags)
             self.progress.weak_concepts = sorted(prev_weak | failed_tags)
+            self._update_concept_mastery(correct_answers, incorrect_answers)
             next_unlocked = False
         
         self.progress.save()
@@ -292,6 +310,33 @@ class AdaptiveLearningEngine:
             'next_action': 'next_lesson' if passed else 'review_teaching'
         }
     
+    def _update_concept_mastery(self, correct_answers, incorrect_answers):
+        """Update per-tag concept_mastery from the just-graded answers.
+
+        correct: interval = min(max(interval * 2, 2), 16)
+        wrong:   interval = 0 (due on the next pass)
+        """
+        from django.utils import timezone
+        mastery = dict(self.progress.concept_mastery or {})
+        now = timezone.now().isoformat()
+        for entries, is_correct in ((correct_answers, True), (incorrect_answers, False)):
+            for entry in entries:
+                q = self.QuestionBank.objects.filter(id=entry['question_id']).first()
+                if not q or not isinstance(q.tags, list):
+                    continue
+                for tag in q.tags:
+                    m = mastery.get(tag) or {}
+                    m['total'] = (m.get('total') or 0) + 1
+                    if is_correct:
+                        m['correct'] = (m.get('correct') or 0) + 1
+                        m['interval'] = min(max((m.get('interval') or 0) * 2, 2), 16)
+                    else:
+                        m['correct'] = (m.get('correct') or 0)
+                        m['interval'] = 0
+                    m['last_seen'] = now
+                    mastery[tag] = m
+        self.progress.concept_mastery = mastery
+
     def _check_answer(self, question, user_answer):
         if not user_answer:
             return False
