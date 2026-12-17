@@ -24,18 +24,17 @@ journey daily, prepare for an AI Engineering role.
 
 - **Tier ladder content (open).** Only the BASIC tier has curriculum (5 units, 44 questions). Intermediate, Advanced, and Professional tiers are empty. Days 125-130 of the revised plan: lessons + 8+ questions per unit, same pattern as BASIC.
 
-- **Review-these-concepts display (open, Day 125).** The per-concept mastery model
-  is in (`concept_mastery`, Day 124) -- the engine computes it and the progress API
-  exposes it. The remaining step: add `concept_mastery` to the `evaluate_practice` /
-  `evaluate_test` responses and show the per-tag mastery on the result cards (e.g.
-  "Review these concepts: grammar (1/3), verb (0/2)").
+- **Tier ladder content (open, Day 126 first).** Only the BASIC tier has curriculum
+  (5 units, 44 questions). Intermediate, Advanced, and Professional are empty. The
+  Day 180 plan puts the tier ladder at Days 126-130: lessons + 8+ questions per unit,
+  same pattern as BASIC.
 - **Personas, recommendation, tier-aware feedback, production infra, user testing (open, Days 131-155 of the revised plan).** TeacherDashboard and ParentDashboard built-not-wired; no recommendation engine; AI-service does not receive the tier; SQLite local, Secret Manager partial, no monitoring; no user testing started.
 
 - **The "retrying" UX (open, deferred).** The Day 121 retry is silent during the 400ms/1200ms backoff; the terminal message appears only after 3 attempts exhaust. A transient "retrying..." banner is a polish item.
 
 - **TRANSITION_PROMPT.md mojibake (open).** Two lines (the Live Cloud Run line and the Day 123 task line) contain `â€”` where an em-dash (`—`) should be -- a UTF-8 double-encoding artifact. A small Day 124 cleanup: find the `â€”` occurrences, replace with `—`, one commit.
 
-## Status (as of Day 124, 2026-12-17)
+## Status (as of Day 125, 2026-12-18)
 
 **Question bank:** 44 active questions across 5 lesson units, per-unit 9 / 9 / 10 / 8 / 8 (Day 120 `f3dcf67`). Every lesson unit has 8 or more, so an 8-question test at the 80% threshold has a mastery margin: one wrong answer passes at 87.5, two wrong fail at 75.
 
@@ -74,6 +73,8 @@ current picture of state.
 **Adaptive engine fixed + universal review (Day 123):** the engine now preserves and accumulates weak_concepts across a failed test, makes weak questions eligible in practice, and includes up to half from weak-tag questions in the test (`7b80553`, 19/19 tests green); the per-question review renders on the practice result card as well as the test result card (`239cbe4`, `1c9661c`).
 
 **Per-concept mastery model (Day 124):** `StudentLessonProgress.concept_mastery` (JSONField, migration 0005) -- per tag `{correct, total, interval, last_seen}`; `_update_concept_mastery` updates it in `evaluate_practice`/`evaluate_test`; wrong -> `interval=0` (due), correct -> `min(max(interval*2,2),16)`; `get_practice_questions`/`get_test_questions` use the due tags (`interval==0`) as the priority; 22/22 tests green; `concept_mastery` exposed on `StudentLessonProgressSerializer`. The review-these-concepts display is Day 125.
+
+**Review-these-concepts display (Day 125):** the `evaluate_practice` / `evaluate_test` responses carry `concept_mastery` (`55d25eb`), and the amber "Review these concepts" block renders on both result cards above the Question Review -- the due tags (`interval == 0`) as pills with `correct/total` (`3011500`). 24/24 tests green. The `--noreload` Django `runserver` must be restarted after a backend commit for the browser to see the change (the stale-server lesson).
 
 **Re-evaluation (Day 123): Day 160 -> Day 180.** The outcome statement is unchanged; the date moves. Only the BASIC tier has curriculum; three tiers are empty; the teacher/parent personas are built-not-wired; the recommendation engine, tier-aware AI feedback, production infra, and user testing are not started. The revised sequence is in `TRANSITION_PROMPT.md`'s Roadmap section.
 
@@ -189,7 +190,7 @@ pending, and why.
 
 ---
 
-## Known issues (open as of Day 124)
+## Known issues (open as of Day 125)
 
 - **Test-submit POST still drops at the QUIC layer intermittently, but the retry absorbs it.
   (open, mitigated).** `ec32e58` added a 3-attempt retry with 400ms/1200ms backoff around
