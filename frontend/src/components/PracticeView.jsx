@@ -353,6 +353,22 @@ const ResultCard = ({ result, unitId }) => {
         <p className="text-xl text-slate-600 mb-8 leading-relaxed italic">
           "{result.feedback?.message || result.feedback}"
         </p>
+        {result.concept_mastery && Object.entries(result.concept_mastery).some(([, m]) => m.interval === 0) ? (
+          <div className="text-left mb-6 p-4 rounded-2xl bg-amber-50 border-2 border-amber-100">
+            <h3 className="text-xs font-black uppercase tracking-widest text-amber-700 mb-2">
+              Review these concepts
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(result.concept_mastery)
+                .filter(([, m]) => m.interval === 0)
+                .map(([tag, m]) => (
+                  <span key={tag} className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-sm font-bold">
+                    {tag} ({m.correct}/{m.total})
+                  </span>
+                ))}
+            </div>
+          </div>
+        ) : null}
         {(result.correct_answers?.length || result.incorrect_answers?.length) ? (
           <div className="text-left mt-8">
             <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
