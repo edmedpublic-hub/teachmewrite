@@ -588,7 +588,7 @@ class StudentLessonProgressSerializer(serializers.ModelSerializer):
             'id', 'user', 'lesson_unit', 'lesson_title', 'unit_title',
             'status', 'status_display', 'practice_attempts', 'practice_best_score',
             'practice_last_score', 'test_attempts', 'test_best_score', 'test_last_score',
-            'questions_answered', 'mastered_concepts', 'weak_concepts',
+            'questions_answered', 'mastered_concepts', 'weak_concepts', 'concept_mastery',
             'mastery_percentage', 'can_take_test', 'started_at', 'completed_at', 'last_activity'
         ]
         read_only_fields = ['id', 'started_at', 'last_activity']
