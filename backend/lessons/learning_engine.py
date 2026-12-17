@@ -169,6 +169,7 @@ class AdaptiveLearningEngine:
             'score': round(score_percentage, 1),
             'best_score': round(self.progress.practice_best_score or 0, 1),
             'weak_concepts': self.progress.weak_concepts or [],
+            'concept_mastery': self.progress.concept_mastery or {},
             'can_take_test': can_take_test,
             'attempts_remaining': max(0, (self.lesson_unit.max_practice_attempts or 5) - (self.progress.practice_attempts or 0)),
             'feedback': feedback,
@@ -288,9 +289,9 @@ class AdaptiveLearningEngine:
                 if q and isinstance(q.tags, list):
                     failed_tags.update(q.tags)
             self.progress.weak_concepts = sorted(prev_weak | failed_tags)
-            self._update_concept_mastery(correct_answers, incorrect_answers)
             next_unlocked = False
         
+        self._update_concept_mastery(correct_answers, incorrect_answers)
         self.progress.save()
         
         feedback = self._get_test_feedback(score_percentage, passed)
@@ -300,6 +301,7 @@ class AdaptiveLearningEngine:
             'score': round(score_percentage, 1),
             'passed': passed,
             'threshold': pass_threshold,
+            'concept_mastery': self.progress.concept_mastery or {},
             'needs_review': not passed,
             'feedback': feedback,
             'correct_answers': correct_answers,

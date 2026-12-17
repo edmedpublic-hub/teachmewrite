@@ -462,3 +462,48 @@ class AdaptiveEngineConceptMasteryTests(TestCase):
         self.assertEqual(len(picked), 1)
         self.assertIn(picked[0].id, (self.q1.id, self.q2.id))  # both have grammar tag
 
+
+class AdaptiveEngineEvaluateReturnsMasteryTest(TestCase):
+    """Day 125: evaluate_practice / evaluate_test responses carry concept_mastery."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from lessons.models import Unit, Lesson, LessonUnit, QuestionBank
+        User = get_user_model()
+        self.user = User.objects.create_user(username="erm_user", password="x")
+        self.unit = Unit.objects.create(title="ERM Unit", tier="BASIC", order=1)
+        self.lesson = Lesson.objects.create(
+            title="ERM Lesson", tier="BASIC", order=1, is_published=True,
+            content="<p>x</p>",
+        )
+        self.lu = LessonUnit.objects.create(
+            unit=self.unit, lesson=self.lesson, order=1,
+            test_pass_threshold=80, practice_pass_threshold=70,
+            max_practice_attempts=5,
+        )
+        self.q = QuestionBank.objects.create(
+            lesson_unit=self.lu, question_type="MCQ",
+            question_text="ERM q", correct_answer="a",
+            options=["a", "b"], tags=["grammar"], explanation="e", is_active=True,
+        )
+
+    def test_practice_response_carries_concept_mastery(self):
+        from lessons.models import StudentLessonProgress
+        prog = StudentLessonProgress.objects.create(
+            user=self.user, lesson_unit=self.lu, status="TEACHING",
+        )
+        engine = AdaptiveLearningEngine(prog)
+        result = engine.evaluate_practice({str(self.q.id): "a"})
+        self.assertIn("concept_mastery", result)
+        self.assertIn("grammar", result["concept_mastery"])
+
+    def test_test_response_carries_concept_mastery(self):
+        from lessons.models import StudentLessonProgress
+        prog = StudentLessonProgress.objects.create(
+            user=self.user, lesson_unit=self.lu, status="TEST",
+        )
+        engine = AdaptiveLearningEngine(prog)
+        result = engine.evaluate_test({str(self.q.id): "a"})
+        self.assertIn("concept_mastery", result)
+        self.assertIn("grammar", result["concept_mastery"])
+
