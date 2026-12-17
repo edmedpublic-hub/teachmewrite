@@ -861,6 +861,10 @@ class StudentLessonProgress(models.Model):
     questions_answered = models.JSONField(default=list, help_text="Track answered question IDs")
     mastered_concepts = models.JSONField(default=list, help_text="Concepts mastered in this lesson")
     weak_concepts = models.JSONField(default=list, help_text="Concepts needing review")
+    concept_mastery = models.JSONField(
+        default=dict,
+        help_text="Per-tag mastery: {tag: {correct, total, interval, passes_since_last_seen, last_seen}}",
+    )
     
     # Timestamps
     started_at = models.DateTimeField(auto_now_add=True)
