@@ -1,6 +1,6 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 123 close (2026-12-17)
+**Last updated:** Day 124 close (2026-12-17)
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
 
@@ -41,7 +41,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
 
 ---
 
-## Current state (Day 123 close)
+## Current state (Day 124 close)
 
 - **Pillar 1 (Auth):** WORKING. Django JWT; Navbar shows actual unlocked tier.
 - **Pillar 2 (AI Feedback):** WORKING. /studio -> Cloud Run -> Claude -> render.
@@ -57,6 +57,8 @@ and stable (Django); the other is still a quick tunnel (Vite).
 - **Adaptive E2E proven end-to-end (Day 121).** `Punctuation Basics` reached `status=COMPLETED` on a 100% test with `StudentProgress is_completed=True`; unit 4 unlocked to `NOT_STARTED`. The test-submit POST drops at the QUIC layer intermittently; the retry in `api.js` (`ec32e58`, 3 attempts, 400/1200ms) absorbs the drop, and `_check_answer` (`e626cfd`) normalizes terminal punctuation/whitespace for JUMBLE/COMPLETION so human answers grade correctly.
 - **Look-and-feel pass (Day 122).** 24 buttons in 14 files turned from white-on-saturated to dark-on-light (`0d42500`, `a36e1a3`, `778ed0a`, `8b3737e`, `068a4c4`); `antialiased` font-smoothing removed from `body`/`code` (`55cef87`) restoring Windows ClearType; non-button text scanned (387 `text-*` occurrences, no pale-on-light bugs; soft-grey meta-text is the intended aesthetic, user-confirmed). The "retrying" UX was probed and deferred (the retry is silent during backoff; a terminal message appears only after 3 attempts).
 - **Adaptive engine fixed (Day 123).** `7b80553`: weak_concepts preserved across a failed test (the failed test's wrong tags are added, not wiped), weak questions eligible in practice even after being answered, the test includes up to half from weak-tag questions; 19/19 tests green. Universal per-question review on the practice result card (`239cbe4`, `1c9661c`).
+- **Per-concept mastery model (Day 124).** `StudentLessonProgress.concept_mastery` (JSONField, migration 0005): per tag `{correct, total, interval, last_seen}`. `_update_concept_mastery` updates it in `evaluate_practice`/`evaluate_test`; wrong -> `interval=0` (due), correct -> `min(max(interval*2,2),16)`; `get_practice_questions`/`get_test_questions` use the due tags (`interval==0`) as the priority. 22/22 tests green. `concept_mastery` exposed on `StudentLessonProgressSerializer`. The review-these-concepts display is Day 125 (needs `concept_mastery` in the `evaluate_*` responses first).
+- **Day 124 commits on `origin/main`:** `75948ad`, `37c564b`, `edced92`.
 - **Re-evaluation (Day 123): Day 160 -> Day 180.** The outcome statement is unchanged; the date moves. Only the BASIC tier has curriculum (5 units, 44 questions); three tiers are empty; teacher/parent dashboards built-not-wired; recommendation engine, tier-aware AI feedback, production infra, user testing not started. The revised sequence is in the Roadmap section below.
 - **Day 123 commits on `origin/main`:** `7b80553`, `239cbe4`, `1c9661c`.
 - **Day 122 commits on `origin/main`:** `0d42500`, `a36e1a3`, `55cef87`, `778ed0a`, `8b3737e`, `068a4c4`.
@@ -90,16 +92,17 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 124 opening task
+## Day 125 opening task
 
-**Primary: per-concept mastery model + spaced repetition (the "real language tool" foundation); then the tier ladder content.** The Day 123 engine fix made weak_concepts real (preserved, accumulated, used to bias practice and the test). The next step is a per-concept mastery score -- not one 80% test per lesson unit, but a mastery signal per tag/concept, with spaced-repetition scheduling so a weak concept reappears after an interval, not every pass. See `book/day_123.md` section 1 and section 5.5.
+**Primary: the review-these-concepts display (finish the per-concept mastery work); then the tier ladder content.** The engine now computes `concept_mastery` per tag (correct/total/interval) and the due tags drive the sampling. The two remaining steps: (a) add `concept_mastery` to the `evaluate_practice` / `evaluate_test` responses so the result cards can read it directly (the progress API already exposes it via `StudentLessonProgressSerializer`); (b) show the per-tag mastery on the result cards -- e.g. "Review these concepts: grammar (1/3), verb (0/2)" -- the mastery model surfaced to the student. See `book/day_124.md` section 1 and section 5.5.
 
 1. **Bootstrap.** Cell 1, Cell 0.6, Cell 0.6b, Cell 0.7-full, `CELL S` (session snapshot before each browser turn).
-2. **Per-concept mastery model + spaced repetition.** Add a per-concept mastery score (per tag) on `StudentLessonProgress` or a new model; schedule re-asks of weak concepts by interval (spaced repetition). This is the natural next step of the Day 123 engine work.
-3. **The retrying-UX polish** (deferred from Day 122) -- a transient "retrying" banner during the retry backoff, via a small event emitter in api.js + a shared listener.
-4. **Tier ladder content (Days 125-130).** Intermediate tier (125-126), Advanced tier (127-128), Professional/CSS tier (129-130): lessons + 8+ questions per unit, same pattern as BASIC.
-5. **Personas + recommendation + tier-aware feedback (Days 131-138); production infra (139-146); real user testing (147-155); eval + polish (156-165); launch readiness (166-180).** The full sequence is in the Roadmap section below.
+2. **`evaluate_*` responses carry `concept_mastery`.** Add `'concept_mastery': self.progress.concept_mastery or {}` to the return dicts of `evaluate_practice` and `evaluate_test` (`learning_engine.py`).
+3. **The review-these-concepts display** on the result cards (`PracticeView`'s `ResultCard`, `TestView`'s `TestResultCard`) -- the per-tag mastery from `concept_mastery`, the due tags highlighted.
+4. **The tier ladder content (Days 125-130).** Intermediate tier (125-126), Advanced tier (127-128), Professional/CSS tier (129-130): lessons + 8+ questions per unit, same pattern as BASIC.
+5. **The full spaced-repetition countdown** (passes-since-last-seen) -- a Day 125+ refinement of the interval-as-flag.
 
+---
 ---
 ---
 ---
