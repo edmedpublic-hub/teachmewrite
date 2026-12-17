@@ -1,6 +1,6 @@
 # TeachMeWrite -- System Architecture Map
 
-**Last updated:** Day 123 (2026-12-17)
+**Last updated:** Day 124 (2026-12-17)
 **Scope:** Current state of the running system. What exists, how it connects,
 what is wired vs. built-not-wired.
 
@@ -464,6 +464,19 @@ connected, not "mostly done."
   started). **Decision: extend to Day 180**, outcome unchanged. The revised
   sequence is in `TRANSITION_PROMPT.md`'s Roadmap section.
 
+- **Closed (Day 124):** the per-concept mastery model (`75948ad`, `37c564b`, `edced92`).
+  `StudentLessonProgress.concept_mastery` (JSONField, migration 0005): per tag
+  `{correct, total, interval, last_seen}`. `_update_concept_mastery` updates it in
+  `evaluate_practice`/`evaluate_test`; a wrong answer sets `interval=0` (due next
+  pass), a correct answer sets `min(max(interval*2, 2), 16)`; `get_practice_questions`
+  and `get_test_questions` use the due tags (`interval==0`) as the priority -- the
+  Day 123 `weak_concepts` gate is replaced by the per-tag due signal. 22/22 tests
+  green. `concept_mastery` exposed on `StudentLessonProgressSerializer`.
+
+- **Open (Day 124):** the `evaluate_practice` / `evaluate_test` responses do not yet
+  carry `concept_mastery` (the progress API does, via the serializer). Day 125: add
+  `'concept_mastery'` to the two return dicts, then the review-these-concepts display
+  on the result cards (per-tag mastery: e.g. "grammar (1/3), verb (0/2)").
 - **Open (Day 123):** per-concept mastery model + spaced repetition (Day 124 --
   the natural next step of the engine work); the tier ladder content (Intermediate,
   Advanced, Professional -- Days 125-130); the retrying-UX polish; the
@@ -500,6 +513,7 @@ connected, not "mostly done."
 | 121 | Adaptive E2E closed on evidence: `Punctuation Basics` `status=COMPLETED`, `test_last_score=100%`, `StudentProgress is_completed=True`, unit 4 `NOT_STARTED`. Retry (`ec32e58`) absorbs the QUIC drop on the test POST; `_check_answer` (`e626cfd`) normalizes JUMBLE/COMPLETION; review card (`1041ec2`) renders correct/incorrect with explanations; Task B (`cdc7c1b`) fixes the misleading message; Task D (`12620d9`) aligns COMPLETED to "Completed"; CSS `@import` bug fixed (`70b2bd3`) and build stderr now clean. | `book/day_121.md` section 1 |
 | 122 | Look-and-feel pass: 24 buttons in 14 files white-on-saturated -> dark-on-light (`0d42500`, `a36e1a3`, `778ed0a`, `8b3737e`, `068a4c4`); `antialiased` font-smoothing removed from `body`/`code` (`55cef87`), Windows ClearType restored; non-button text scanned (387 text-* occurrences, no pale-on-light bugs; soft-grey meta-text is intended); the "retrying" UX probed and deferred (retry is silent during backoff; terminal message after 3 attempts). | `book/day_122.md` section 1 |
 | 123 | Adaptive engine fixed (`7b80553`): weak_concepts preserved/accumulated across a failed test, weak questions eligible in practice, test includes up to half from weak tags; 19/19 tests green. Universal per-question review on the practice result card (`239cbe4`, `1c9661c`). Re-evaluation: Day 160 outcome not met, extend to Day 180 (outcome unchanged; revised sequence in TRANSITION_PROMPT Roadmap). | `book/day_123.md` section 1 |
+| 124 | Per-concept mastery model (`75948ad`, `37c564b`, `edced92`): `concept_mastery` JSONField (per tag correct/total/interval/last_seen, migration 0005); `_update_concept_mastery` in the engine (wrong -> interval 0, correct -> min(max(interval*2,2),16)); due-tag priority in `get_practice_questions`/`get_test_questions`; 22/22 tests green; `concept_mastery` on `StudentLessonProgressSerializer`. The review-these-concepts display is Day 125. | `book/day_124.md` section 1 |
 
 **The pattern:** each day proves one layer more than the last. Day 105's
 "E2E" was Pillars 1+2. Day 107's "E2E" was Pillars 1+2+3, locally. Day
