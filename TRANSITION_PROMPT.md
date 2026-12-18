@@ -1,6 +1,6 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 125 close (2026-12-18)
+**Last updated:** Day 126 close (2026-12-18)
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
 
@@ -41,7 +41,7 @@ and stable (Django); the other is still a quick tunnel (Vite).
 
 ---
 
-## Current state (Day 125 close)
+## Current state (Day 126 close)
 
 - **Pillar 1 (Auth):** WORKING. Django JWT; Navbar shows actual unlocked tier.
 - **Pillar 2 (AI Feedback):** WORKING. /studio -> Cloud Run -> Claude -> render.
@@ -59,6 +59,8 @@ and stable (Django); the other is still a quick tunnel (Vite).
 - **Adaptive engine fixed (Day 123).** `7b80553`: weak_concepts preserved across a failed test (the failed test's wrong tags are added, not wiped), weak questions eligible in practice even after being answered, the test includes up to half from weak-tag questions; 19/19 tests green. Universal per-question review on the practice result card (`239cbe4`, `1c9661c`).
 - **Per-concept mastery model (Day 124).** `StudentLessonProgress.concept_mastery` (JSONField, migration 0005): per tag `{correct, total, interval, last_seen}`. `_update_concept_mastery` updates it in `evaluate_practice`/`evaluate_test`; wrong -> `interval=0` (due), correct -> `min(max(interval*2,2),16)`; `get_practice_questions`/`get_test_questions` use the due tags (`interval==0`) as the priority. 22/22 tests green. `concept_mastery` exposed on `StudentLessonProgressSerializer`. The review-these-concepts display is Day 125 (needs `concept_mastery` in the `evaluate_*` responses first).
 - **Review-these-concepts display (Day 125).** `55d25eb`: `evaluate_practice`/`evaluate_test` responses carry `concept_mastery`; `_update_concept_mastery` moved out of the `evaluate_test` else-branch (runs on pass too); 24/24 tests green. `3011500`: the amber "Review these concepts" block on both result cards above the Question Review -- due tags (`interval == 0`) as pills with `correct/total`. Stale-server lesson: the `--noreload` Django `runserver` must be restarted after a backend commit.
+- **INTERMEDIATE tier seeded (Day 126).** `deae671`: `seed_intermediate_data.py` -- 5 lessons (Compound Sentences, Complex Sentences, Adjective Clauses, Adverb Clauses, Conditional Sentences), 5 lesson units, 40 questions (8 per unit). DB: **84 questions, 10 lesson units, 2 tiers** (BASIC 44 + INTERMEDIATE 40). The per-tier seed convention (`seed_learning_data.py` + `seed_intermediate_data.py`); the bootstrap 0.6b is a glob over `seed_*_data.py` (silent on success; the post-check is the distribution probe). **Curriculum gaps recorded** in `book/day_126.md` section 5.3 (A1-A8 depth/inclusivity, B9-B12 Intermediate-specific) -- the robustness review is a Day 180+ item.
+- **Day 126 commits on `origin/main`:** `deae671`.
 - **Day 125 commits on `origin/main`:** `55d25eb`, `3011500`.
 - **Day 124 commits on `origin/main`:** `75948ad`, `37c564b`, `edced92`.
 - **Re-evaluation (Day 123): Day 160 -> Day 180.** The outcome statement is unchanged; the date moves. Only the BASIC tier has curriculum (5 units, 44 questions); three tiers are empty; teacher/parent dashboards built-not-wired; recommendation engine, tier-aware AI feedback, production infra, user testing not started. The revised sequence is in the Roadmap section below.
@@ -94,16 +96,17 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 126 opening task
+## Day 127 opening task
 
-**Primary: the tier ladder content -- Intermediate, then Advanced, then Professional.** The Day 180 revised plan puts the tier ladder at Days 125-130; Day 125 went to the mastery display, so the ladder starts now. Only the BASIC tier has curriculum (5 units, 44 questions); Intermediate, Advanced, and Professional are empty. Each tier needs lessons + 8+ questions per unit, same pattern as BASIC (the `seed_learning_data.py` shape, `question_text`/`correct_answer`/`explanation`/`tags`). See `book/day_125.md` section 1 and `TRANSITION_PROMPT.md`'s Roadmap.
+**Primary: the ADVANCED tier (Days 127-128 per the Day 180 plan).** The INTERMEDIATE tier is seeded (5 lessons, 40 questions, `seed_intermediate_data.py`). The ADVANCED tier follows the same pattern: `seed_advanced_data.py` -- 5 lessons + 40 questions (8 per unit), the `get_or_create` idempotent shape, the tier=`ADVANCED`. The lesson topics: the Advanced-tier grammar (the next step after the Intermediate clauses/conditionals -- e.g. passive voice, reported speech, relative clauses with prepositions, inversion, advanced punctuation). See `book/day_126.md` section 1 and `TRANSITION_PROMPT.md`'s Roadmap.
 
-1. **Bootstrap.** Cell 1, Cell 0.6, Cell 0.6b, Cell 0.7-full, `CELL S` (session snapshot before each browser turn).
-2. **Intermediate tier content** -- the first tier to build (lessons + 8+ questions per unit). Then Advanced, then Professional/CSS, per the Day 180 plan (Days 126-130).
-3. **The full spaced-repetition countdown** (passes-since-last-seen) -- a refinement of the interval-as-flag.
-4. **The retrying-UX polish** -- deferred from Day 122.
-5. **The `TRANSITION_PROMPT.md` mojibake cleanup** -- the two `\u00e2\u20ac\u201d` lines.
+1. **Bootstrap.** Cell 1, Cell 0.6, Cell 0.6b (now the glob over `seed_*_data.py`), Cell 0.7-full, `CELL S`.
+2. **The Advanced tier seed** -- `seed_advanced_data.py`: 5 lessons + 40 questions, the draft-then-write discipline (the Day 120 pattern; self-check collisions/options/periods/one-word/tags).
+3. **The Professional (CSS) tier** -- Day 129 (`seed_professional_data.py`).
+4. **The curriculum-robustness review** (A1-A8, Day 180+ item) -- the checklist in `book/day_126.md` section 5.3.
+5. **The full spaced-repetition countdown**; **the retrying-UX polish**; **the `TRANSITION_PROMPT.md` mojibake cleanup** -- open.
 
+---
 ---
 ---
 ---
@@ -162,6 +165,8 @@ If we are not there by Day 180, the date moves; the outcome does not.
 **Planning discipline:** 180 calendar days, approximately 15 percent discovery buffer (Days 108 and 110 were each a full day lost to infrastructure surprises; assume the rate continues). User testing is a parallel track, not a phase task.
 
 **Revised at Day 123 close (was Day 160).** The Day 160 outcome was not met: only the BASIC tier had curriculum; three tiers were empty; the teacher/parent personas were built-not-wired; the recommendation engine, tier-aware feedback, production infra, and user testing were not started. The date moves to Day 180; the outcome is unchanged.
+
+**Curriculum-robustness note (Day 126):** the tier ladder is being built tier-by-tier (BASIC + INTERMEDIATE done; ADVANCED Day 127, PROFESSIONAL Day 129). The curriculum has known depth/inclusivity gaps recorded in `book/day_126.md` section 5.3 (A1-A8: syntax-only tiers, no exam formats, no Urdu-medium scaffold, no inclusive examples, no tier-calibrated difficulty, incomplete ladder, no spaced-repetition countdown, the Day 180 remaining blocks). A **curriculum-robustness review** is a Day 180+ item (after the four tiers, the personas, the infra, the user testing) -- the A1-A8 checklist is the agenda.
 
 ### Days 124-130 -- tier ladder + real-tool work
 
