@@ -1,6 +1,6 @@
 # TeachMeWrite -- System Architecture Map
 
-**Last updated:** Day 125 (2026-12-18)
+**Last updated:** Day 126 (2026-12-18)
 **Scope:** Current state of the running system. What exists, how it connects,
 what is wired vs. built-not-wired.
 
@@ -482,6 +482,20 @@ connected, not "mostly done."
   lesson: the `--noreload` Django `runserver` must be restarted after a backend commit
   before the browser sees the change.
 
+- **Closed (Day 126):** the INTERMEDIATE tier is seeded (`deae671`) -- 5 lessons
+  (Compound Sentences, Complex Sentences, Adjective Clauses, Adverb Clauses,
+  Conditional Sentences), 5 lesson units, 40 questions (8 per unit),
+  `seed_intermediate_data.py`. The DB now has **84 questions, 10 lesson units, 2 tiers**
+  (BASIC 44 + INTERMEDIATE 40). The per-tier seed convention: `seed_learning_data.py`
+  (BASIC) + `seed_intermediate_data.py` (INTERMEDIATE); the bootstrap 0.6b is a glob
+  over `seed_*_data.py` (silent on success; the post-check is the distribution probe).
+
+- **Open (Day 126):** the ADVANCED tier (`seed_advanced_data.py`, Day 127) and the
+  PROFESSIONAL tier (Day 129) -- the tier ladder's remaining two rungs. **Curriculum
+  robustness / inclusivity** (Day 180+ review): the curriculum-depth gaps recorded in
+  `book/day_126.md` section 5.3 -- syntax-only tiers, no exam-format practice, no
+  Urdu-medium scaffolding, no inclusive/representative examples, no tier-calibrated
+  difficulty, no spaced-repetition countdown, the Day 180 remaining blocks.
 - **Open (Day 125):** the tier ladder content (Day 126 first) -- only BASIC has
   curriculum; Intermediate, Advanced, Professional empty. Days 126-130 of the Day 180
   plan. Also open: the full spaced-repetition countdown; the retrying-UX polish; the
@@ -528,6 +542,7 @@ connected, not "mostly done."
 | 123 | Adaptive engine fixed (`7b80553`): weak_concepts preserved/accumulated across a failed test, weak questions eligible in practice, test includes up to half from weak tags; 19/19 tests green. Universal per-question review on the practice result card (`239cbe4`, `1c9661c`). Re-evaluation: Day 160 outcome not met, extend to Day 180 (outcome unchanged; revised sequence in TRANSITION_PROMPT Roadmap). | `book/day_123.md` section 1 |
 | 124 | Per-concept mastery model (`75948ad`, `37c564b`, `edced92`): `concept_mastery` JSONField (per tag correct/total/interval/last_seen, migration 0005); `_update_concept_mastery` in the engine (wrong -> interval 0, correct -> min(max(interval*2,2),16)); due-tag priority in `get_practice_questions`/`get_test_questions`; 22/22 tests green; `concept_mastery` on `StudentLessonProgressSerializer`. The review-these-concepts display is Day 125. | `book/day_124.md` section 1 |
 | 125 | Review-these-concepts display (`55d25eb`, `3011500`): `evaluate_practice`/`evaluate_test` responses carry `concept_mastery`; `_update_concept_mastery` runs on the test pass branch too; the amber block on both result cards shows the due tags (`interval == 0`) with `correct/total`; 24/24 tests green. Stale-server lesson: the `--noreload` `runserver` must be restarted after a backend commit. The tier ladder content is Day 126 first. | `book/day_125.md` section 1 |
+| 126 | INTERMEDIATE tier seeded (`deae671`): `seed_intermediate_data.py` -- 5 lessons, 5 lesson units, 40 questions (8 per unit). DB: 84 questions, 10 lesson units, 2 tiers (BASIC 44 + INTERMEDIATE 40). Per-tier seed convention + 0.6b glob. Curriculum gaps recorded (`book/day_126.md` section 5.3, A1-A8 + B9-B12); curriculum-robustness review is a Day 180+ item. ADVANCED tier is Day 127. | `book/day_126.md` section 1 |
 
 **The pattern:** each day proves one layer more than the last. Day 105's
 "E2E" was Pillars 1+2. Day 107's "E2E" was Pillars 1+2+3, locally. Day
