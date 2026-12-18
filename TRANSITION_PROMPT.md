@@ -61,6 +61,8 @@ and stable (Django); the other is still a quick tunnel (Vite).
 - **Review-these-concepts display (Day 125).** `55d25eb`: `evaluate_practice`/`evaluate_test` responses carry `concept_mastery`; `_update_concept_mastery` moved out of the `evaluate_test` else-branch (runs on pass too); 24/24 tests green. `3011500`: the amber "Review these concepts" block on both result cards above the Question Review -- due tags (`interval == 0`) as pills with `correct/total`. Stale-server lesson: the `--noreload` Django `runserver` must be restarted after a backend commit.
 - **INTERMEDIATE tier seeded (Day 126).** `deae671`: `seed_intermediate_data.py` -- 5 lessons (Compound Sentences, Complex Sentences, Adjective Clauses, Adverb Clauses, Conditional Sentences), 5 lesson units, 40 questions (8 per unit). DB: **84 questions, 10 lesson units, 2 tiers** (BASIC 44 + INTERMEDIATE 40). The per-tier seed convention (`seed_learning_data.py` + `seed_intermediate_data.py`); the bootstrap 0.6b is a glob over `seed_*_data.py` (silent on success; the post-check is the distribution probe). **Curriculum gaps recorded** in `book/day_126.md` section 5.3 (A1-A8 depth/inclusivity, B9-B12 Intermediate-specific) -- the robustness review is a Day 180+ item.
 - **Day 126 commits on `origin/main`:** `deae671`.
+- **INTERMEDIATE tier seeded (Day 126).** `deae671`: `seed_intermediate_data.py` -- 5 lessons (Compound Sentences, Complex Sentences, Adjective Clauses, Adverb Clauses, Conditional Sentences), 5 lesson units, 40 questions (8 per unit). DB: **84 questions, 10 lesson units, 2 tiers** (BASIC 44 + INTERMEDIATE 40). The per-tier seed convention (`seed_learning_data.py` + `seed_intermediate_data.py`); the bootstrap 0.6b is a glob over `seed_*_data.py` (silent on success; the post-check is the distribution probe). **Curriculum gaps recorded** in `book/day_126.md` section 5.3 (A1-A8 depth/inclusivity, B9-B12 Intermediate-specific) -- the robustness review is a Day 180+ item.
+- **Day 126 commits on `origin/main`:** `deae671`.
 - **Day 125 commits on `origin/main`:** `55d25eb`, `3011500`.
 - **Day 124 commits on `origin/main`:** `75948ad`, `37c564b`, `edced92`.
 - **Re-evaluation (Day 123): Day 160 -> Day 180.** The outcome statement is unchanged; the date moves. Only the BASIC tier has curriculum (5 units, 44 questions); three tiers are empty; teacher/parent dashboards built-not-wired; recommendation engine, tier-aware AI feedback, production infra, user testing not started. The revised sequence is in the Roadmap section below.
@@ -106,6 +108,7 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 4. **The curriculum-robustness review** (A1-A8, Day 180+ item) -- the checklist in `book/day_126.md` section 5.3.
 5. **The full spaced-repetition countdown**; **the retrying-UX polish**; **the `TRANSITION_PROMPT.md` mojibake cleanup** -- open.
 
+---
 ---
 ---
 ---
@@ -165,6 +168,8 @@ If we are not there by Day 180, the date moves; the outcome does not.
 **Planning discipline:** 180 calendar days, approximately 15 percent discovery buffer (Days 108 and 110 were each a full day lost to infrastructure surprises; assume the rate continues). User testing is a parallel track, not a phase task.
 
 **Revised at Day 123 close (was Day 160).** The Day 160 outcome was not met: only the BASIC tier had curriculum; three tiers were empty; the teacher/parent personas were built-not-wired; the recommendation engine, tier-aware feedback, production infra, and user testing were not started. The date moves to Day 180; the outcome is unchanged.
+
+**Curriculum-robustness note (Day 126):** the tier ladder is being built tier-by-tier (BASIC + INTERMEDIATE done; ADVANCED Day 127, PROFESSIONAL Day 129). The curriculum has known depth/inclusivity gaps recorded in `book/day_126.md` section 5.3 (A1-A8: syntax-only tiers, no exam formats, no Urdu-medium scaffold, no inclusive examples, no tier-calibrated difficulty, incomplete ladder, no spaced-repetition countdown, the Day 180 remaining blocks). A **curriculum-robustness review** is a Day 180+ item (after the four tiers, the personas, the infra, the user testing) -- the A1-A8 checklist is the agenda.
 
 **Curriculum-robustness note (Day 126):** the tier ladder is being built tier-by-tier (BASIC + INTERMEDIATE done; ADVANCED Day 127, PROFESSIONAL Day 129). The curriculum has known depth/inclusivity gaps recorded in `book/day_126.md` section 5.3 (A1-A8: syntax-only tiers, no exam formats, no Urdu-medium scaffold, no inclusive examples, no tier-calibrated difficulty, incomplete ladder, no spaced-repetition countdown, the Day 180 remaining blocks). A **curriculum-robustness review** is a Day 180+ item (after the four tiers, the personas, the infra, the user testing) -- the A1-A8 checklist is the agenda.
 
