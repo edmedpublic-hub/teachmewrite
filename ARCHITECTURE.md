@@ -1,6 +1,6 @@
 # TeachMeWrite -- System Architecture Map
 
-**Last updated:** Day 126 (2026-12-18)
+**Last updated:** Day 127 (2026-12-20)
 **Scope:** Current state of the running system. What exists, how it connects,
 what is wired vs. built-not-wired.
 
@@ -490,6 +490,24 @@ connected, not "mostly done."
   (BASIC) + `seed_intermediate_data.py` (INTERMEDIATE); the bootstrap 0.6b is a glob
   over `seed_*_data.py` (silent on success; the post-check is the distribution probe).
 
+- **Closed (Day 127):** the ADVANCED tier is seeded (`03c74ee`) -- 5 lessons (Passive
+  Voice, Reported Speech, Relative Clauses with Prepositions, Inversion, Advanced
+  Punctuation), 5 lesson units, 40 questions (8 per unit), `seed_advanced_data.py`.
+  The DB now has **124 questions, 15 lesson units, 3 tiers** (BASIC 44 + INTERMEDIATE 40
+  + ADVANCED 40). Two ADVANCED lessons carry the variation notes in their teaching
+  content (the formal-vs-stranded relative clause; the semicolon-vs-comma before a
+  coordinating conjunction). The one-defensible-answer rule added to `RULES.md`
+  (convention 19: one defensible answer; variants taught not tested). The spiral
+  writing curriculum need recorded -- every tier teaches the whole writing arc
+  (sentences -> paragraphs -> essays -> summaries/precis -> letters -> stories ->
+  genre writing) at its own level, with a tier-specific/task-specific rubric grid;
+  the Day 180+ review's core (new writing task types, rubric-based AI grading,
+  rubric-dimension mastery, writing teaching content, the feedback integration).
+
+- **Open (Day 127):** the PROFESSIONAL (CSS) tier (Day 128/129) -- the last rung of
+  the tier ladder. The spiral writing curriculum (Day 180+ review's core). The full
+  spaced-repetition countdown; the retrying-UX polish; the `TRANSITION_PROMPT.md`
+  mojibake cleanup.
 - **Open (Day 126):** the ADVANCED tier (`seed_advanced_data.py`, Day 127) and the
   PROFESSIONAL tier (Day 129) -- the tier ladder's remaining two rungs. **Curriculum
   robustness / inclusivity** (Day 180+ review): the curriculum-depth gaps recorded in
@@ -543,6 +561,7 @@ connected, not "mostly done."
 | 124 | Per-concept mastery model (`75948ad`, `37c564b`, `edced92`): `concept_mastery` JSONField (per tag correct/total/interval/last_seen, migration 0005); `_update_concept_mastery` in the engine (wrong -> interval 0, correct -> min(max(interval*2,2),16)); due-tag priority in `get_practice_questions`/`get_test_questions`; 22/22 tests green; `concept_mastery` on `StudentLessonProgressSerializer`. The review-these-concepts display is Day 125. | `book/day_124.md` section 1 |
 | 125 | Review-these-concepts display (`55d25eb`, `3011500`): `evaluate_practice`/`evaluate_test` responses carry `concept_mastery`; `_update_concept_mastery` runs on the test pass branch too; the amber block on both result cards shows the due tags (`interval == 0`) with `correct/total`; 24/24 tests green. Stale-server lesson: the `--noreload` `runserver` must be restarted after a backend commit. The tier ladder content is Day 126 first. | `book/day_125.md` section 1 |
 | 126 | INTERMEDIATE tier seeded (`deae671`): `seed_intermediate_data.py` -- 5 lessons, 5 lesson units, 40 questions (8 per unit). DB: 84 questions, 10 lesson units, 2 tiers (BASIC 44 + INTERMEDIATE 40). Per-tier seed convention + 0.6b glob. Curriculum gaps recorded (`book/day_126.md` section 5.3, A1-A8 + B9-B12); curriculum-robustness review is a Day 180+ item. ADVANCED tier is Day 127. | `book/day_126.md` section 1 |
+| 127 | ADVANCED tier seeded (`03c74ee`): `seed_advanced_data.py` -- 5 lessons, 5 lesson units, 40 questions (8 per unit). DB: 124 questions, 15 lesson units, 3 tiers (BASIC 44 + INTERMEDIATE 40 + ADVANCED 40). Two lessons carry the variation notes (relative clause; semicolon). One-defensible-answer rule added to `RULES.md` (convention 19). Spiral writing curriculum need recorded (Day 180+ review's core). PROFESSIONAL tier is Day 128/129. | `book/day_127.md` section 1 |
 
 **The pattern:** each day proves one layer more than the last. Day 105's
 "E2E" was Pillars 1+2. Day 107's "E2E" was Pillars 1+2+3, locally. Day
