@@ -24,11 +24,11 @@ journey daily, prepare for an AI Engineering role.
 
 - **Tier ladder content (open).** Only the BASIC tier has curriculum (5 units, 44 questions). Intermediate, Advanced, and Professional tiers are empty. Days 125-130 of the revised plan: lessons + 8+ questions per unit, same pattern as BASIC.
 
-- **Tier ladder content (partially done; ADVANCED Day 127, PROFESSIONAL Day 129).**
-  BASIC (44 questions) and INTERMEDIATE (40 questions) are seeded; ADVANCED and
-  PROFESSIONAL are empty. The per-tier seed files (`seed_learning_data.py`,
-  `seed_intermediate_data.py`, then `seed_advanced_data.py`, `seed_professional_data.py`).
-
+- **Tier ladder content (3 of 4; PROFESSIONAL is Day 128/129).** BASIC (44 questions),
+  INTERMEDIATE (40 questions), and ADVANCED (40 questions) are seeded; PROFESSIONAL
+  is the last rung (`seed_professional_data.py`). The per-tier seed files
+  (`seed_learning_data.py`, `seed_intermediate_data.py`, `seed_advanced_data.py`,
+  then `seed_professional_data.py`).
 - **Curriculum robustness / inclusivity (open; Day 180+ review).** The curriculum has
   known depth and inclusivity gaps, recorded in `book/day_126.md` section 5.3:
   syntax-only tiers (no vocabulary, composition, reading, listening/speaking); no
@@ -39,11 +39,13 @@ journey daily, prepare for an AI Engineering role.
   testing).
 - **Personas, recommendation, tier-aware feedback, production infra, user testing (open, Days 131-155 of the revised plan).** TeacherDashboard and ParentDashboard built-not-wired; no recommendation engine; AI-service does not receive the tier; SQLite local, Secret Manager partial, no monitoring; no user testing started.
 
+- **Spiral writing curriculum (open; Day 180+ review's core).** The Pakistani education system's writing curriculum is spiral: every tier teaches the whole writing arc (sentences -> paragraphs -> essays -> summaries/precis -> letters -> stories -> genre writing) at its own level, with a tier-specific/task-specific rubric grid. The current 15 grammar units are the sentence-level foundation. The Day 180+ review's core: the writing arc at every tier, the rubric grid, the new writing task types, rubric-based AI grading, rubric-dimension mastery tracking, writing teaching content, the feedback integration. Recorded in `book/day_127.md` section 2.
+
 - **The "retrying" UX (open, deferred).** The Day 121 retry is silent during the 400ms/1200ms backoff; the terminal message appears only after 3 attempts exhaust. A transient "retrying..." banner is a polish item.
 
 - **TRANSITION_PROMPT.md mojibake (open).** Two lines (the Live Cloud Run line and the Day 123 task line) contain `â€”` where an em-dash (`—`) should be -- a UTF-8 double-encoding artifact. A small Day 124 cleanup: find the `â€”` occurrences, replace with `—`, one commit.
 
-## Status (as of Day 126, 2026-12-18)
+## Status (as of Day 127, 2026-12-20)
 
 **Question bank:** 44 active questions across 5 lesson units, per-unit 9 / 9 / 10 / 8 / 8 (Day 120 `f3dcf67`). Every lesson unit has 8 or more, so an 8-question test at the 80% threshold has a mastery margin: one wrong answer passes at 87.5, two wrong fail at 75.
 
@@ -86,6 +88,8 @@ current picture of state.
 **Review-these-concepts display (Day 125):** the `evaluate_practice` / `evaluate_test` responses carry `concept_mastery` (`55d25eb`), and the amber "Review these concepts" block renders on both result cards above the Question Review -- the due tags (`interval == 0`) as pills with `correct/total` (`3011500`). 24/24 tests green. The `--noreload` Django `runserver` must be restarted after a backend commit for the browser to see the change (the stale-server lesson).
 
 **INTERMEDIATE tier seeded (Day 126):** `seed_intermediate_data.py` -- 5 lessons (Compound Sentences, Complex Sentences, Adjective Clauses, Adverb Clauses, Conditional Sentences), 5 lesson units, 40 questions (8 per unit). The DB now has **84 questions, 10 lesson units, 2 tiers** (BASIC 44 + INTERMEDIATE 40). The per-tier seed convention (`seed_learning_data.py` + `seed_intermediate_data.py`); the bootstrap 0.6b is a glob over `seed_*_data.py`.
+
+**ADVANCED tier seeded (Day 127):** `seed_advanced_data.py` -- 5 lessons (Passive Voice, Reported Speech, Relative Clauses with Prepositions, Inversion, Advanced Punctuation), 5 lesson units, 40 questions (8 per unit). The DB now has **124 questions, 15 lesson units, 3 tiers** (BASIC 44 + INTERMEDIATE 40 + ADVANCED 40). Two ADVANCED lessons carry the variation notes in their teaching content; the one-defensible-answer rule added to `RULES.md` (convention 19); the spiral writing curriculum need recorded for the Day 180+ review.
 
 **Re-evaluation (Day 123): Day 160 -> Day 180.** The outcome statement is unchanged; the date moves. Only the BASIC tier has curriculum; three tiers are empty; the teacher/parent personas are built-not-wired; the recommendation engine, tier-aware AI feedback, production infra, and user testing are not started. The revised sequence is in `TRANSITION_PROMPT.md`'s Roadmap section.
 
@@ -201,7 +205,7 @@ pending, and why.
 
 ---
 
-## Known issues (open as of Day 126)
+## Known issues (open as of Day 127)
 
 - **Test-submit POST still drops at the QUIC layer intermittently, but the retry absorbs it.
   (open, mitigated).** `ec32e58` added a 3-attempt retry with 400ms/1200ms backoff around
