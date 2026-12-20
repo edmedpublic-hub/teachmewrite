@@ -169,8 +169,6 @@ If we are not there by Day 180, the date moves; the outcome does not.
 
 **Curriculum-robustness note (Day 126):** the tier ladder is being built tier-by-tier (BASIC + INTERMEDIATE done; ADVANCED Day 127, PROFESSIONAL Day 129). The curriculum has known depth/inclusivity gaps recorded in `book/day_126.md` section 5.3 (A1-A8: syntax-only tiers, no exam formats, no Urdu-medium scaffold, no inclusive examples, no tier-calibrated difficulty, incomplete ladder, no spaced-repetition countdown, the Day 180 remaining blocks). A **curriculum-robustness review** is a Day 180+ item (after the four tiers, the personas, the infra, the user testing) -- the A1-A8 checklist is the agenda.
 
-**Curriculum-robustness note (Day 126):** the tier ladder is being built tier-by-tier (BASIC + INTERMEDIATE done; ADVANCED Day 127, PROFESSIONAL Day 129). The curriculum has known depth/inclusivity gaps recorded in `book/day_126.md` section 5.3 (A1-A8: syntax-only tiers, no exam formats, no Urdu-medium scaffold, no inclusive examples, no tier-calibrated difficulty, incomplete ladder, no spaced-repetition countdown, the Day 180 remaining blocks). A **curriculum-robustness review** is a Day 180+ item (after the four tiers, the personas, the infra, the user testing) -- the A1-A8 checklist is the agenda.
-
 ### Days 124-130 -- tier ladder + real-tool work
 
 - 124: per-concept mastery model + spaced repetition; retrying-UX polish; Day 123 close-of-day write (done)
