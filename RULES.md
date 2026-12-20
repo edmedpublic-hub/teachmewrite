@@ -84,6 +84,24 @@ Read this file before the first cell of any session.
     status-code assert: an assertion that accepts a non-result is not an
     assertion.
 
+
+19. **A curriculum question must have exactly one defensible answer, and
+    where grammar admits variants, the variation is taught, not tested.**
+    MCQ: one correct option, the others clearly wrong -- no "both/neither/
+    all of the above" meta-options, no two-option-correct. The keyed answer
+    must be the **standard** form the syllabus/board consensus treats as
+    correct -- not a rare-but-acceptable variant and not a style-preference
+    debate (semicolon vs comma before a coordinating conjunction, "whom" in
+    informal speech, split infinitives, ending a sentence with a preposition,
+    etc.). Where a grammar point has **accepted variants**, the lesson's
+    `teaching_content` must state the variation explicitly -- both forms,
+    which is formal, which is less formal, which is standard -- and the
+    question (if any) must key to the standard form or be designed so that
+    the form is genuinely the only correct one. Evidence: the Day 127
+    ADVANCED draft -- a "Both A and B are acceptable" MCQ (both A and B
+    individually correct) and semicolon-before-conjunction questions (a rare
+    form; the standard is the comma before the conjunction).
+
 ## Part 2 -- What not to do
 
 - Do not push to `main` without a dry-run first.
