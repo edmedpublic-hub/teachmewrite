@@ -1,8 +1,10 @@
 # TeachMeWrite -- Session Transition Prompt
 
-**Last updated:** Day 127 close (2026-12-20)
+**Last updated:** Day 128 (2026-12-31) — Day 128 Session S1 close
 **Read this first.** Then open `ARCHITECTURE.md` for depth and the latest
 `book/day_NNN.md` for narrative state. `README.md` is the front door.
+
+**Governing documents (Day 128):** the Specification v3.0 (`docs/MASTER_SPEC.md`) is the single governing specification; the Blueprint v2.0 (`docs/BLUEPRINT_v2.md`) is the vision; the `book/` is the record; the R1 gap analysis (`docs/R1_GAP_ANALYSIS.md`) maps the existing system onto the Specification's R1. Where they disagree, the Specification wins. The plan is the Specification's §19.1 milestones M1–M8 plus the R1.5 Pakistan slice (the teacher class view, the Class 9–10 exam destination, the Urdu explanations).
 
 ---
 
@@ -98,15 +100,18 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## Day 128 opening task
+## The next session — S2: the plan revision
 
-**Primary: the PROFESSIONAL (CSS) tier -- the last rung of the tier ladder (Days 128-129 per the Day 180 plan).** The BASIC, INTERMEDIATE, and ADVANCED tiers are seeded (44 + 40 + 40 = 124 questions); the PROFESSIONAL tier follows the same pattern: `seed_professional_data.py` -- 5 lessons + 40 questions (8 per unit), the `get_or_create` idempotent shape, the tier=`PROFESSIONAL`. The lesson topics: the CSS/competitive-exam grammar (the exam-level constructions -- e.g. advanced clause combinations, the subjunctive, formal register, error-correction, précis and comprehension grammar). Then the **spiral writing curriculum work** (the Day 180+ review's core -- the writing arc at every tier, the rubric grid). See `book/day_127.md` section 2 and `TRANSITION_PROMPT.md`'s Roadmap.
+**The session protocol (Day 128):** every session is a fresh Colab notebook — the five-cell bootstrap (Cell 1 clone, Cell 0.6 origin up, Cell 0.6b the glob seeds, Cell 0.7-full frontend, CELL S snapshot), one concern, one commit, the push-verify (with the token read fresh from Colab Secrets), the session's close (`book/day_NNN_session_<id>_<slug>.md`), and the TRANSITION_PROMPT next-session task. The notebook is disposable; the repo is the memory.
 
-1. **Bootstrap.** Cell 1, Cell 0.6, Cell 0.6b (the glob over `seed_*_data.py` -- now three files; 124 questions), Cell 0.7-full, `CELL S`.
-2. **The PROFESSIONAL tier seed** -- `seed_professional_data.py`: 5 lessons + 40 questions, the draft-then-write discipline (the one-defensible-answer standard -- `RULES.md` convention 19; the variation notes where grammar varies).
-3. **The spiral writing curriculum** (Day 180+ review's core) -- the writing arc at every tier, the rubric grid, the new writing task types, the rubric-based AI grading, the rubric-dimension mastery, the feedback integration.
-4. **The full spaced-repetition countdown**; **the retrying-UX polish**; **the `TRANSITION_PROMPT.md` mojibake cleanup** -- still open.
+**S2's one concern: the plan revision.** The `TRANSITION_PROMPT.md`'s Roadmap becomes the Specification's §19.1 milestones M1–M8 + the R1.5 Pakistan slice; the `ARCHITECTURE.md` gets a header note (the existing `ARCHITECTURE.md` is the prototype's map; the Specification's `/docs/ARCHITECTURE.md` is the R1 target); the `RULES.md` gets the session protocol (convention 20). See `docs/R1_GAP_ANALYSIS.md` section 7 and `book/day_128_session_S1_gap_analysis.md`.
 
+1. **Bootstrap** — the five cells.
+2. **`TRANSITION_PROMPT.md`** — the roadmap → M1–M8 + R1.5 (the Specification's §19.1 milestones: M1 Foundations, M2 Domain engine, M3 Writing package v0.1, M4 Learner model + evidence, M5 Assessment, M6 Writing specialist + AI service, M7 Learner experience + adaptive rules, M8 Expansion proof + pilot; then the R1.5 slice). The skill + artifact per milestone (the developer-muscle register).
+3. **`ARCHITECTURE.md`** — the header note (the prototype's map vs. the R1 target).
+4. **`RULES.md`** — convention 20: the session protocol.
+
+---
 ---
 ---
 ---
@@ -154,80 +159,28 @@ bootstrap, and the pre-push probe requirements live in `RULES.md`.
 Read `RULES.md` before the first cell of any session. This file does
 not duplicate them.
 
-## Roadmap to Day 180
+## Roadmap — the Specification's §19.1 milestones M1–M8 + the R1.5 Pakistan slice
 
-**Outcome by Day 180:** TeachMeWrite ships as a Mastery-Based LMS where:
+**The governing specification:** `docs/MASTER_SPEC.md` (v3.0). The R1 milestones (§19.1):
 
-- A student writes, gets tier-calibrated feedback, sees their own progression over time, and receives a next-step recommendation -- for any of the 4 tiers.
-- A teacher sees their students' progression and can assign targeted practice.
-- A parent sees a read-only view of their child's progress and recent submissions.
-- The product runs on production infrastructure (Postgres, Secret Manager, named URL) with monitoring and incident response.
+| # | Milestone | The skill it builds (developer-muscle) | The artifact | Acceptance test (§19.1) |
+|---|---|---|---|---|
+| **M1** | **Foundations** — the repo layout, CI, the `tenant_id` + default manager, the roles, the `AuditLog`, the service token, the secret manager | Security/governance basics — tenant isolation, audit, service-to-service auth, secrets, CI | A tested forbidden-access suite; an audit log; a CI gate | A forbidden-access test suite passes; an unauthenticated AI-service call is rejected; `manage.py check` clean |
+| **M2** | **The domain engine** — the `Domain`/`Strand`/`Concept`/`ConceptRelation`/`Competency`/`Destination` schema; the package loader; versioning; draft/publish | Data modelling + a data-driven architecture | A domain package loader (YAML/Markdown → validated, versioned DB records) | A sample package loads, validates, publishes; an invalid package is rejected; no domain code outside the loader (REQ-DOM-001) |
+| **M3** | **The Writing package v0.1** — the competency set (the SEN/PAR strands), the concepts, the lessons, the rubric; the second reviewer (OPEN-06) | Curriculum/assessment design + content modelling | 6 published lessons with competencies, a reviewed rubric | 6 lessons published with reviewer ≠ author; every active competency has a task |
+| **M4** | **The learner model + evidence** — the `LearnerCompetency`, the `Evidence`, the §10.5 mastery rule, the diagnostic, the audit of level changes | The mastery rule as code | The mastery engine — a deterministic, tested rule system | Scripted learner journeys produce the expected levels; a level cannot change without evidence; the diagnostic is capped at level 3 |
+| **M5** | **The assessment** — the objective + constrained-revision tasks (keys), the paragraph rubric, the golden set of 30 teacher-scored paragraphs | Rubric scoring + inter-rater statistics (the kappa) | A rubric + a golden set + the kappa computation | Objective tasks create evidence automatically; the golden set scored by two teachers with recorded agreement; the rubric tooling computes kappa |
+| **M6** | **The Writing specialist + the AI service** — the bundle, the templates, the schemas, the validator, the endpoints, the retrieval, the cost controls, the safeguarding, the regression runner | The AI-service architecture — the specialist bundle, the validator, the retrieval, the gates | The specialist bundle + the validator + the regression gate | Gates G1–G6 and G8 pass on the golden set; the budget kill switch demonstrated; the adversarial and safeguarding cases pass |
+| **M7** | **The learner experience + the adaptive rules** — the 8-stage UI, the hint ladder, the feedback display, the revision flow, the recommendation engine (with reasons), the admin dashboards | The product-facing layer | The working learner loop — diagnostic → … → recommendation — in one sitting | A new tester completes the full loop in one sitting; the recommendations match the rule table on scripted cases |
+| **M8** | **The expansion proof + the pilot** — a minimal second domain by package only; the pilot (10 learners, 3 weeks) | The architecture's proof — the new domain with zero code | The “new domain appears with no code change” demo | The second domain appears with zero code/migrations; gate G9 passes; the pilot report written |
 
-If we are not there by Day 180, the date moves; the outcome does not.
+**The R1.5 Pakistan slice (post-M8, within the 6 months)** — the three hooks: the teacher class view (the minimal class roster + progress), the Class 9–10 exam destination (the §15.3 competency alignment, not an exam bank), the Urdu explanations (the minimal Urdu support — grammar explanations in Urdu, task/feedback in English).
 
-**Planning discipline:** 180 calendar days, approximately 15 percent discovery buffer (Days 108 and 110 were each a full day lost to infrastructure surprises; assume the rate continues). User testing is a parallel track, not a phase task.
+**The conflict resolutions** (the gap analysis §6): the practice gate → formative (REQ-PED-001); the mastery model → the competency level (§10.5), the `COMPLETED` status a derived view; the tiers → the SEN strand's depth; the exact-match + the rubric coexist; Postgres + the tenant column in M1; the service token in M1; the per-tag → the concept-level signal.
 
-**Revised at Day 123 close (was Day 160).** The Day 160 outcome was not met: only the BASIC tier had curriculum; three tiers were empty; the teacher/parent personas were built-not-wired; the recommendation engine, tier-aware feedback, production infra, and user testing were not started. The date moves to Day 180; the outcome is unchanged.
+**The decisions needed** (the gap analysis §8): the second reviewer (OPEN-06), the R1.5 scope, the Postgres hosting (OPEN-03), the AI budget (OPEN-02), the legal review (OPEN-08).
 
-**Curriculum-robustness note (Day 126):** the tier ladder is being built tier-by-tier (BASIC + INTERMEDIATE done; ADVANCED Day 127, PROFESSIONAL Day 129). The curriculum has known depth/inclusivity gaps recorded in `book/day_126.md` section 5.3 (A1-A8: syntax-only tiers, no exam formats, no Urdu-medium scaffold, no inclusive examples, no tier-calibrated difficulty, incomplete ladder, no spaced-repetition countdown, the Day 180 remaining blocks). A **curriculum-robustness review** is a Day 180+ item (after the four tiers, the personas, the infra, the user testing) -- the A1-A8 checklist is the agenda.
-
-**Spiral writing curriculum note (Day 127):** the Pakistani education system's writing curriculum is spiral -- every tier (Basic / Classes 9-10, Intermediate / 11-12, Advanced / Graduation, Professional / CSS) teaches the whole writing arc (sentence, paragraph, summary, letter, story, essay, precis, genre writing) at its own level, with a **tier-specific and task-specific rubric** (the same task type at every tier, graded against parameters that differ by tier). The current 15 grammar units are the sentence-level foundation; the writing curriculum is a **grid of task-types x tiers with a rubric per cell**, graded by the AI-feedback pillar (rubric-based, not exact-match), with the rubric dimensions as the adaptive engine's mastery tags. The architecture to accommodate it: new writing task types, rubric-based AI grading, rubric-dimension mastery tracking, writing teaching content (exemplars + models), the feedback integration. **This is the Day 180+ curriculum review's core** -- recorded explicitly in `book/day_127.md` section 2. Companion rule: `RULES.md` convention 19 (one defensible answer; variants taught not tested).
-
-### Days 124-130 -- tier ladder + real-tool work
-
-- 124: per-concept mastery model + spaced repetition; retrying-UX polish; Day 123 close-of-day write (done)
-- 125-126: Intermediate tier content -- lessons + 8+ questions per unit
-- 127-128: Advanced tier content -- lessons + 8+ questions per unit
-- 129-130: Professional (CSS) tier content -- lessons + 8+ questions per unit
-
-### Days 131-138 -- personas + recommendation + tier-aware feedback
-
-- 131-132: TeacherDashboard wired to /api/v1/ -- teacher sees students' progression, can assign practice
-- 133-134: ParentDashboard wired (read-only); UserProfile.linked_students; parent sees child's progress + recent submissions
-- 135-136: Recommendation engine -- from weak concepts + essay feedback issues, generate "what to work on next"
-- 137-138: Tier-aware AI feedback -- pass `tier` to the AI-service; prompt calibrates by tier
-
-### Days 139-146 -- production infra
-
-- 139-140: Postgres migration (settings.py DB switch, data migration script, CI tests against Postgres)
-- 141-142: Secret Manager complete -- JWT_SECRET_KEY, TMW_API_KEYS, METRICS_PASS off deploy.yml plaintext
-- 143-144: Monitoring -- error tracking, uptime check, basic dashboard
-- 145-146: Rollback plan + runbook + incident response
-
-### Days 147-155 -- real user testing
-
-- 147-150: Real user testing round 1 (students across the 4 tiers; teacher; parent) -- sourcing testers starts now
-- 151-155: Iterate on the feedback from testing; fix the real-user blockers
-
-### Days 156-165 -- eval at scale + user-testing polish
-
-- 156-160: Eval loop, prompt quality, the things user testing found
-- 161-165: Buffer -- the ~15% discovery buffer the plan assumed
-
-### Days 166-180 -- launch readiness + buffer
-
-- 166-170: Privacy policy + ToS, support channel
-- 171-175: Dry-run launch (10 users)
-- 176-180: LAUNCH, with buffer
-
-### Known risks at Day 180
-
-- User testing rounds slip: 147-155 and 156-165 absorb the slip.
-- QLoRA underperforms on golden set: not in the revised sequence at all (it was Phase 4 in the old plan; the revised plan prioritises the 4-tier product, the personas, and production infra over a fine-tune).
-- Parent view requires data model changes: UserProfile.linked_students already exists, likely sufficient.
-- Postgres migration surfaces latent SQLite assumptions: 139-140 may slip into 141-142.
-- Discovery days exceed 15 percent buffer: 161-165 and 176-180 compress.
-
-### If Day 180 also slips -- what to cut, in order
-
-1. Dry-run launch (171-175) -- risky cut, survivable with careful monitoring.
-2. The eval loop (156-160) -- run a lighter eval.
-
-**Not cut:** the 4-tier curriculum, teacher and parent views, the recommendation engine, production infra, launch readiness (privacy, support, rollback). Those four make the product real versus built.
-
-### How this changes day-level work
-
-Each day is measured against the outcome statement, not against the day's task. If a day is complete but does not move toward the outcome, that day is re-scoped. Infrastructure days are honest and necessary; expect approximately 20 percent of remaining days to be infrastructure, not feature.
+**The prior Day 180 roadmap** — the 4-tier grammar ladder, the personas, the recommendation engine, the tier-aware feedback — is superseded by the Specification's release phasing (R1–R6) and the M1–M8 milestones.
 
 ## Reference documents
 
