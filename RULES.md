@@ -103,6 +103,29 @@ Read this file before the first cell of any session.
     form; the standard is the comma before the conjunction).
 
 
+
+20. **The session protocol: a fresh Colab notebook per session, the five-cell
+    bootstrap, one concern, one commit, the push-verify, the session's close.**
+    Every session: (a) a fresh notebook — the notebook is disposable, the repo is
+    the memory; (b) the five-cell bootstrap (Cell 1 clone + secrets, Cell 0.6
+    origin up + tunnel + the two public 401s, Cell 0.6b the glob over
+    `seed_*_data.py`, Cell 0.7-full the frontend + four public 200s, CELL S the
+    snapshot); (c) one concern — one file, one model, one test suite, one doc;
+    (d) one commit — the session is the fix/feature (RULES §13); (e) the push —
+    the token read fresh from Colab Secrets at the push point, the token-embedded
+    remote, the push, the remote reset, the `git ls-remote` verify, the `DONE`
+    only after the remote confirms the SHA; (f) the session's close — the
+    per-session `book/day_NNN_session_<id>_<slug>.md` chapter (the record: the
+    milestone, the architecture, the implementation, the debugging diary, the
+    key takeaways, the developer-muscle artifact, the next-session starting
+    point) and the `TRANSITION_PROMPT.md` next-session task. **The push-verify is
+    the session's gate** — a session that ends with the push-verify catches an
+    expired token every time (Day 128 S1: the token expired mid-session, the
+    push was rejected, the commit stayed local, the rotation fixed it, the push
+    landed). The `GET /user` pre-check before the push is the improvement — it
+    names the cause ("token still rejected — rotate it") instead of the generic
+    git error. Evidence: Day 128 S1 — the session protocol's first full run.
+
 ## Part 2 -- What not to do
 
 - Do not push to `main` without a dry-run first.
