@@ -100,17 +100,22 @@ api.teachmewrite.com` + `INTERNAL_API_KEY=<value>`.
 
 ---
 
-## The next session — S2: the plan revision
+## The next session — M1: Foundations
 
-**The session protocol (Day 128):** every session is a fresh Colab notebook — the five-cell bootstrap (Cell 1 clone, Cell 0.6 origin up, Cell 0.6b the glob seeds, Cell 0.7-full frontend, CELL S snapshot), one concern, one commit, the push-verify (with the token read fresh from Colab Secrets), the session's close (`book/day_NNN_session_<id>_<slug>.md`), and the TRANSITION_PROMPT next-session task. The notebook is disposable; the repo is the memory.
+**The session's one concern: M1 — Foundations** (the Specification's §19.1, the
+first milestone after the plan revision). The repo layout, CI, the `tenant_id` +
+default manager, the roles, the `AuditLog`, the service token, the secret manager.
 
-**S2's one concern: the plan revision.** The `TRANSITION_PROMPT.md`'s Roadmap becomes the Specification's §19.1 milestones M1–M8 + the R1.5 Pakistan slice; the `ARCHITECTURE.md` gets a header note (the existing `ARCHITECTURE.md` is the prototype's map; the Specification's `/docs/ARCHITECTURE.md` is the R1 target); the `RULES.md` gets the session protocol (convention 20). See `docs/R1_GAP_ANALYSIS.md` section 7 and `book/day_128_session_S1_gap_analysis.md`.
+**The skill it builds (developer-muscle):** security/governance basics — tenant
+isolation, audit, service-to-service auth, secrets, CI.
 
-1. **Bootstrap** — the five cells.
-2. **`TRANSITION_PROMPT.md`** — the roadmap → M1–M8 + R1.5 (the Specification's §19.1 milestones: M1 Foundations, M2 Domain engine, M3 Writing package v0.1, M4 Learner model + evidence, M5 Assessment, M6 Writing specialist + AI service, M7 Learner experience + adaptive rules, M8 Expansion proof + pilot; then the R1.5 slice). The skill + artifact per milestone (the developer-muscle register).
-3. **`ARCHITECTURE.md`** — the header note (the prototype's map vs. the R1 target).
-4. **`RULES.md`** — convention 20: the session protocol.
+**The artifact:** a tested forbidden-access suite; an audit log; a CI gate.
 
+**Acceptance test (§19.1):** a forbidden-access test suite passes; an
+unauthenticated AI-service call is rejected; `manage.py check` clean.
+
+**Read first:** `docs/MASTER_SPEC.md` (the governing specification, v3.0), the
+M1 row of the roadmap below, `docs/R1_GAP_ANALYSIS.md` (the gap map).
 ---
 ---
 ---
