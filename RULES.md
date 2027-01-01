@@ -180,6 +180,9 @@ Cloudflare Browser Integrity Check, error 1010). See
 
 ---
 
+
+21. **One cell at hand; confirm before the next.** Never issue cell N+1 until cell N's output has been read and confirmed. A cell queued behind an unconfirmed predecessor wastes resources when N fails (the failure compounds) and can act on a state that never existed — a no-op edit committed, or a close chapter written for a change that did not land. A cell that may legitimately do nothing (an idempotent edit, a guard-skip) must print its own before/after and must not `SystemExit` silently; "nothing staged" is an output to be diagnosed, not an abort. Evidence: Day 128 S2 — the plan-revision cell was issued together with its commit and close cells; the edit produced nothing staged; the queued cells were not run, and the convention was added before the session closed.
+
 *Rules extracted 2026-11-23 (Day 112 opening) from `TRANSITION_PROMPT.md`
 conventions 1-13, plus Day 111 findings folded in as conventions 14-15
 and pre-session requirements. Append new rules here; do not duplicate
