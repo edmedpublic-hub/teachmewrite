@@ -1,6 +1,6 @@
 # Day 128, Session S2 — The Plan Revision and the Cell-Sequencing Rule
 
-**Status:** The plan revision is written and pushed (`4f52c75`); the cell-sequencing
+**Status:** The plan revision is written and pushed (`4f52c75`); the cell-sequencing rule is written and pushed (`fda9a4e`); the session-start and doc-agreement conventions are written and pushed (`c4ba12b`); the M1 next-session task is in `TRANSITION_PROMPT.md` (`bf1c1ba`). The `TRANSITION_PROMPT.md` carries the S2 note under the M1–M8 roadmap heading and the M1: Foundations next-session task; `ARCHITECTURE.md` carries the S2 header note; `README.md` points at the governing Specification; `RULES.md` carries conventions 21–23.
 rule is written and pushed (`fda9a4e`). The `TRANSITION_PROMPT.md` carries the S2
 note under the M1–M8 roadmap heading; `ARCHITECTURE.md` carries the S2 header note
 (this file is the prototype's system map, the Specification's
@@ -88,3 +88,28 @@ unauthenticated AI-service call is rejected; `manage.py check` clean.
 - This chapter.
 - Bootstrap: the five cells, all green (Cell 1 HEAD `200fe63`; the named tunnel
   `api.` + `app.`; 124 questions / 15 lessons / 15 units / 4 users).
+
+## Appendix B — The session tail (conventions 21–23 and the M1 transition)
+
+**Convention 21** (`fda9a4e`) — one cell at hand; confirm before the next. Earned by
+this session's own failure: the plan-revision cell was issued together with its commit
+and close cells; the edit had already committed (`4f52c75`), the commit cell found
+nothing staged and `SystemExit`ed, and the queued cells were not run.
+
+**Conventions 22–23** (`c4ba12b`) — **22**: session start — read `RULES.md` before the
+first cell (the L8 standing instruction, now numbered), and the close leaves the
+transition prompt current; **23**: at every close, the documentation set is
+cross-checked, and where docs disagree the Specification wins (`docs/MASTER_SPEC.md`
+v3.0).
+
+**The M1 transition** (`bf1c1ba`) — `TRANSITION_PROMPT.md`'s "next session — S2"
+section replaced by "next session — M1: Foundations" (the §19.1 M1: repo layout, CI,
+`tenant_id` + default manager, the roles, the `AuditLog`, the service token, the
+secret manager; acceptance: forbidden-access suite passes, unauthenticated AI-service
+call rejected, `manage.py check` clean). The session-protocol paragraph that lived in
+the S2 section is not lost — it is `RULES.md` convention 20, and convention 22 points
+at it.
+
+**The full S2 commit set on `origin/main`:** `4f52c75` (plan revision), `fda9a4e`
+(RULES convention 21), `8ea24b9` (this chapter, 3/3), `c4ba12b` (RULES conventions
+22–23), `bf1c1ba` (TRANSITION_PROMPT M1 task).
