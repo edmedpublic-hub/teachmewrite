@@ -180,8 +180,11 @@ Cloudflare Browser Integrity Check, error 1010). See
 
 ---
 
-
 21. **One cell at hand; confirm before the next.** Never issue cell N+1 until cell N's output has been read and confirmed. A cell queued behind an unconfirmed predecessor wastes resources when N fails (the failure compounds) and can act on a state that never existed — a no-op edit committed, or a close chapter written for a change that did not land. A cell that may legitimately do nothing (an idempotent edit, a guard-skip) must print its own before/after and must not `SystemExit` silently; "nothing staged" is an output to be diagnosed, not an abort. Evidence: Day 128 S2 — the plan-revision cell was issued together with its commit and close cells; the edit produced nothing staged; the queued cells were not run, and the convention was added before the session closed.
+
+22. **Session start — read `RULES.md` before the first cell, and the close leaves the transition prompt current.** Before any cell of a session, `RULES.md` is read (the L8 standing instruction, now numbered): the conventions, the bootstrap requirements, the pre-push probe. At the session close, the `TRANSITION_PROMPT.md` next-session task is written — the closed session's section is replaced by the next session's one concern and its acceptance test — so the prompt never describes a session that has already closed. Evidence: Day 128 S2 — `TRANSITION_PROMPT.md` L103 still read "The next session — S2" after S2 had closed; the M1 task replaces it.
+
+23. **At every close, the documentation set is cross-checked.** Before a session closes, the plan-carrying docs — `TRANSITION_PROMPT.md`, `ARCHITECTURE.md`, `README.md`, `RULES.md`, `book/`, `docs/MASTER_SPEC.md`, `docs/R1_GAP_ANALYSIS.md`, `docs/BLUEPRINT_v2.md` — are read against each other for contradiction (the roadmap, the next-session task, the governing spec, the counts). Where they disagree, **the Specification wins** (`docs/MASTER_SPEC.md` v3.0, the single governing specification), and the disagreeing file is corrected. Evidence: Day 128 S2 — the plan revision landed consistently across the three plan docs (MASTER_SPEC / M1-M8 / S2 note present in TRANSITION_PROMPT, ARCHITECTURE, README), the clean baseline this rule preserves.
 
 *Rules extracted 2026-11-23 (Day 112 opening) from `TRANSITION_PROMPT.md`
 conventions 1-13, plus Day 111 findings folded in as conventions 14-15
