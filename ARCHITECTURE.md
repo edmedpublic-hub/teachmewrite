@@ -1,3 +1,14 @@
+> **S2 (Day 128) — Document status note**
+>
+> This `ARCHITECTURE.md` is the **prototype's system map** — the system as built
+> through Day 127 (Django 5.2 + DRF, React 19/Vite, FastAPI on Cloud Run, SQLite
+> local, the named tunnel `api.teachmewrite.com`). It is **not** the R1 target
+> architecture. The R1 target is the Specification's (`docs/MASTER_SPEC.md` v3.0)
+> tenant-isolated, domain-engine-driven, evidence-based mastery system described by
+> milestones M1–M8. Where this file and the Specification disagree, **the
+> Specification wins.** Use this file to understand what exists today; use the
+> Specification to understand what M1–M8 must build.
+
 # TeachMeWrite -- System Architecture Map
 
 **Last updated:** Day 127 (2026-12-20)

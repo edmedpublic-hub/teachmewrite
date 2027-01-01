@@ -161,6 +161,12 @@ not duplicate them.
 
 ## Roadmap — the Specification's §19.1 milestones M1–M8 + the R1.5 Pakistan slice
 
+> **S2 (Day 128):** This roadmap is the Specification's §19.1 milestones M1–M8
+> plus the R1.5 Pakistan slice. The governing specification is `docs/MASTER_SPEC.md`
+> v3.0; the vision is `docs/BLUEPRINT_v2.md` v2.0; the gap analysis is
+> `docs/R1_GAP_ANALYSIS.md`. The prior Day 180 4-tier grammar-ladder roadmap is
+> superseded.
+
 **The governing specification:** `docs/MASTER_SPEC.md` (v3.0). The R1 milestones (§19.1):
 
 | # | Milestone | The skill it builds (developer-muscle) | The artifact | Acceptance test (§19.1) |

@@ -1,5 +1,10 @@
 # TeachMeWrite
 
+> **S2 (Day 128):** The governing specification is `docs/MASTER_SPEC.md`
+> v3.0 (the R1 target); the vision is `docs/BLUEPRINT_v2.md` v2.0; the gap
+> analysis is `docs/R1_GAP_ANALYSIS.md`. This README describes the prototype
+> as built; the Specification describes what M1–M8 must build.
+
 A Mastery-Based Learning Management System (LMS) for Pakistani students --
 Matric through CSS/Competitive exams. Three-pillar architecture: Theory,
 Practice, AI Feedback. Four tiers (Basic / Intermediate / Advanced /
